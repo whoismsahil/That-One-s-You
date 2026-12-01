@@ -1,0 +1,131 @@
+/*
+ * The About page, set like a journal margin and a flight plan: no boxes, small mono
+ * notes, and a dotted line running down the story.
+ */
+#about { --dot: #ececf13d; }
+body.pale #about { --dot: #242a4040; }
+#about:focus { outline: none; }
+
+/* Top right: the page's sections, as a plain list in the margin. */
+.spy { position: fixed; z-index: 3; top: 38px; right: 32px; display: flex; flex-direction: column; align-items: flex-end; font: 400 11px/1.9 'Space Mono', ui-monospace, monospace; letter-spacing: 0.1em; text-align: right; text-transform: uppercase; }
+.spy button { padding: 0; border: 0; background: none; color: var(--muted); font: inherit; letter-spacing: inherit; text-align: right; text-transform: inherit; cursor: pointer; transition: color 0.15s; }
+.spy button:hover, .spy button[aria-current] { color: var(--text); }
+.spy button:focus-visible { outline: 1px solid var(--gold); outline-offset: 2px; }
+.journal [id] { scroll-margin-top: 40px; }
+@media (max-width: 1100px) { .spy { display: none; } }
+
+.journal { max-width: 460px; padding-top: 64px; }
+.journal h2 { margin: 56px 0 8px; font-size: 24px; font-weight: 600; letter-spacing: 0; }
+.journal h3 { margin-bottom: 6px; font-size: 20px; font-weight: 600; line-height: 28px; }
+
+/* The timeline: labels left of the line, a four-cornered star on it, the words to its right. */
+.path, .ages { position: relative; margin: 72px 0 0; list-style: none; text-align: left; }
+.path::before, .ages::before { content: ''; position: absolute; top: 8px; bottom: 0; left: -21px; border-left: 2px dotted var(--dot); }
+.path li, .ages > div { position: relative; padding-bottom: 56px; }
+.path li:last-child { padding-bottom: 0; }
+/*
+ * The line's middle is 20px left of the text, and both parts below are centred on it:
+ * a patch of page that breaks the line, then the star. --mid is the height of the first line.
+ */
+.path li, .ages > div { --mid: 14px; }
+.ages > div { --mid: 12px; }
+.path li::before, .ages > div::before { content: ''; position: absolute; top: calc(var(--mid) - 9px); left: -26px; width: 12px; height: 18px; background: var(--page); }
+.path li::after, .ages > div::after { content: ''; position: absolute; top: calc(var(--mid) - 6px); left: -26px; width: 12px; height: 12px; background: var(--muted); clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%); }
+.ages dt { margin: 0; }
+.step, .ages dt { position: absolute; top: 0; right: calc(100% + 34px); color: var(--muted); font: 11px/20px 'Space Mono', ui-monospace, monospace; letter-spacing: 0.1em; text-align: right; text-transform: uppercase; white-space: nowrap; }
+.path .step { top: 4px; }
+.ages > div > dt { top: 2px; }
+.path figure { margin-top: 24px; }
+
+.journal section { margin-top: 72px; text-align: left; }
+.journal section > h3 { margin-bottom: 20px; }
+.ages { display: block; margin-top: 0; }
+.ages > div { padding-bottom: 28px; }
+.ages > div:last-child { padding-bottom: 0; }
+/* All running text is one size. */
+.journal p, .journal dd, .journal .fine { font-size: 14px; }
+.journal .signature { font-size: 28px; }
+
+.about-home { position: fixed; z-index: 3; top: 30px; left: 24px; }
+
+/* Narrow screens have no margin for labels, so they sit above their headings. */
+@media (max-width: 640px) {
+  /* No margin to spare: the way home sits on a fade so the story can pass beneath it. */
+  .about-home { top: 0; right: 0; left: 0; display: flex; padding: 10px 8px 24px; background: linear-gradient(var(--page) 55%, transparent); }
+  .journal { padding-top: 72px; }
+  .path, .ages { padding-left: 28px; }
+  .path::before, .ages::before { left: 4px; }
+  .path li, .ages > div { --mid: 10px; }
+  .path li::before, .ages > div::before, .path li::after, .ages > div::after { left: -29px; }
+  .step, .ages > div > dt { position: static; display: block; text-align: left; }
+}
+
+/* A scrapbook page: stitched grid paper with the stamp taped over a torn scrap. */
+.notebook {
+  --pen: #2b3150;
+  --tape:
+    repeating-linear-gradient(90deg, #fff0 0 3px, #ffffff29 3px 4px),
+    #d9c597b3;
+  position: relative;
+  isolation: isolate;
+  padding: 64px 24px 24px 40px;
+  border-radius: 2px 5px 5px 2px;
+  background:
+    linear-gradient(90deg, #0000002e, #0000 26px),
+    repeating-linear-gradient(#0000 0 19px, #5a79a526 19px 20px),
+    repeating-linear-gradient(90deg, #0000 0 19px, #5a79a526 19px 20px),
+    #efe7d3;
+  box-shadow: 0 1px 0 #d9d0ba, 3px 4px 0 -1px #ddd4bf, 0 18px 32px #0006;
+  color: var(--pen);
+  font-family: 'Shadows Into Light Two', cursive;
+  text-align: left;
+}
+/* The thread along the spine. */
+.notebook::before { content: ''; position: absolute; top: 18px; bottom: 18px; left: 13px; border-left: 2px dashed #8d7b5c; }
+.notebook .date { position: absolute; top: 18px; right: 24px; font-size: 17px; transform: rotate(2deg); }
+.notebook svg { fill: none; stroke: var(--pen); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.notebook .doodle { position: absolute; top: 14px; left: 40px; width: 64px; }
+.notebook .scrap {
+  position: absolute;
+  z-index: -1;
+  top: 56px;
+  left: 17%;
+  width: 56%;
+  height: calc(100% - 132px);
+  transform: rotate(5deg);
+  background: repeating-linear-gradient(7deg, #0000 0 6px, #6b4a2412 6px 7px), #c3a57c;
+  clip-path: polygon(2% 3%, 14% 0, 27% 2%, 43% 0, 58% 3%, 74% 1%, 88% 3%, 100% 0, 98% 22%, 100% 47%, 97% 71%, 100% 96%, 86% 100%, 70% 97%, 52% 100%, 36% 97%, 19% 100%, 0 97%, 2% 74%, 0 49%, 3% 25%);
+}
+.notebook .stuck { position: relative; display: block; width: 58%; margin-left: 8%; transform: rotate(-3.5deg); }
+.notebook canvas { width: 100%; filter: drop-shadow(0 2px 2px #0000002e) drop-shadow(0 8px 10px #0000002e); }
+.notebook .stuck::before, .notebook .stuck::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  width: 62px;
+  height: 19px;
+  background: var(--tape);
+  clip-path: polygon(0 6%, 100% 0, 94% 25%, 100% 50%, 94% 75%, 100% 100%, 0 94%, 6% 72%, 0 48%, 6% 24%);
+}
+.notebook .stuck::before { top: -4px; left: -22px; transform: rotate(-42deg); }
+.notebook .stuck::after { right: -22px; bottom: -3px; transform: rotate(-39deg); }
+.notebook .scribble { position: absolute; right: 12px; top: 46%; width: 25%; font-size: 19px; line-height: 1.2; text-align: center; transform: rotate(-6deg); }
+.notebook .scribble svg { display: block; width: 52px; margin: 2px auto 0 0; }
+.notebook figcaption { margin-top: 24px; font-size: 22px; line-height: 1.3; text-align: center; transform: rotate(-1deg); }
+@media (max-width: 420px) {
+  .notebook .scribble { font-size: 16px; right: 6px; }
+  .notebook .date { font-size: 15px; right: 14px; }
+  .notebook figcaption { font-size: 19px; }
+}
+
+/* The postcard on its own, set down a little askew. */
+.sent canvas { transform: rotate(-1.5deg); box-shadow: 0 14px 28px #0006; }
+
+/* On beige, pale tape vanishes into the page: use kraft tape, and a gentler shadow. */
+body.pale .hero { filter: drop-shadow(0 8px 14px #4a3b1a30); }
+body.pale .taped::before {
+  background:
+    linear-gradient(#ffffff1f, #fff0 50%, #4a341414),
+    #b8955ccc;
+  box-shadow: none;
+}

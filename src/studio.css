@@ -1,0 +1,197 @@
+/*
+ * The share page. The card sits in the middle of an open canvas, with four small
+ * panels around it: format above, skies to the left, settings to the right,
+ * download below.
+ */
+#studio {
+  --page: #0b0c11;
+  --text: var(--strong);
+  --second: var(--soft);
+  --muted: #74757f;
+  --gold: var(--accent);
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  color: var(--text);
+  background: var(--page);
+  font: 13px/1.5 var(--font);
+}
+body.pale #studio { --page: #ece3ca; --muted: #74778a; }
+#studio[open] { display: block; animation: page-in 0.45s cubic-bezier(0.2, 0.7, 0.2, 1); }
+#studio::backdrop { background: #0b0c11; }
+#studio:focus { outline: none; }
+#studio #close { position: absolute; z-index: 3; top: 30px; left: 24px; }
+
+/* The card */
+#studio .stage { position: absolute; inset: 0; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; padding: 96px 320px 112px; }
+#preview { max-width: 100%; max-height: 100%; filter: drop-shadow(0 20px 40px #0008); }
+body.pale #preview { filter: drop-shadow(0 16px 32px #4a3b1a33); }
+#flip { position: absolute; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 1px solid var(--edge-soft); border-radius: 12px; background: var(--surface); box-shadow: var(--float); color: var(--text); cursor: pointer; }
+#flip[hidden] { display: none; }
+
+#writing { position: absolute; font-family: 'Shadows Into Light Two', cursive; }
+#writing[hidden] { display: none; }
+#writing > * { position: absolute; box-sizing: border-box; margin: 0; padding: 0; border: 0; outline: 0; background: transparent; color: inherit; font-family: inherit; }
+#writing input { --rule: transparent; cursor: text; background: linear-gradient(var(--rule), var(--rule)) no-repeat left 0 bottom var(--lift) / 100% 1.5px; }
+#writing input::placeholder { color: currentColor; opacity: 0.2; }
+#writing input:focus::placeholder { opacity: 0.12; }
+#writing input:hover { --rule: color-mix(in srgb, currentColor 55%, transparent); }
+#writing input:focus { --rule: currentColor; }
+
+/* Format, above */
+#options .format-bar { position: absolute; z-index: 2; top: 16px; left: 50%; display: flex; gap: 2px; padding: 4px; transform: translateX(-50%); }
+.format-bar label, .chip { position: relative; cursor: pointer; }
+.format-bar input, .chip input { position: absolute; opacity: 0; }
+.format-bar span { display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 16px; border-radius: 10px; color: var(--second); font-weight: 500; }
+.format-bar label:hover span { background: var(--raise); color: var(--text); }
+.format-bar input:checked + span { background: var(--accent); color: var(--on-accent); }
+.format-bar input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+#options fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+#options legend { float: left; width: 100%; margin-bottom: 8px; color: var(--text); font-size: 13px; font-weight: 600; }
+#options legend ~ * { clear: both; }
+#options .sky-rail legend { color: var(--second); font-size: 12px; font-weight: 500; }
+#options legend.unseen { position: absolute; float: none; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Skies, to the left, in one column that shrinks to fit the window's height */
+#options .sky-rail { --tile: clamp(32px, calc((100dvh - 250px) / 11), 48px); position: absolute; z-index: 2; top: 72px; bottom: 16px; left: 16px; width: calc(var(--tile) + 22px); height: fit-content; max-height: calc(100% - 88px); margin: auto 0; padding: 10px; overflow-y: auto; scrollbar-width: none; }
+#options .sky-rail legend { text-align: center; }
+.skies { display: flex; flex-direction: column; gap: 7px; }
+.skies > * { flex: none; width: var(--tile); }
+.sky-option { position: relative; display: block; cursor: pointer; }
+.sky-option input { position: absolute; opacity: 0; }
+.sky-option canvas { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 10px; box-shadow: 0 0 0 1px var(--edge-soft); }
+.sky-option span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.sky-option:hover canvas { filter: brightness(1.12); }
+.sky-option input:checked ~ canvas { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sky-option input:focus-visible ~ canvas { outline: 2px solid var(--text); outline-offset: 2px; }
+.own-tile { position: relative; }
+.remove { position: absolute; top: -4px; right: -4px; z-index: 1; display: grid; place-items: center; width: 20px; height: 20px; padding: 0; border: 1px solid var(--edge-soft); border-radius: 50%; background: var(--surface); color: var(--text); font: 10px var(--font); cursor: pointer; }
+.remove[hidden] { display: none; }
+
+/* Settings, to the right: one flat sheet, with no boxes inside it. */
+#options .inspector { position: absolute; z-index: 2; top: 0; right: 16px; bottom: 0; display: flex; flex-direction: column; gap: 24px; width: 264px; height: fit-content; max-height: calc(100% - 160px); margin: auto 0; padding: 16px; overflow-y: auto; border-radius: 8px; box-shadow: none; }
+.inspector > * { flex-shrink: 0; }
+.note { color: var(--second); }
+
+/* The two layouts are shown as drawings of the card itself. */
+.layouts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.layouts label { position: relative; cursor: pointer; color: var(--second); }
+.layouts input { position: absolute; opacity: 0; }
+.mini { display: block; aspect-ratio: 3 / 2; margin-bottom: 6px; border-radius: 2px; }
+.mini.full {
+  background:
+    linear-gradient(#fff, #fff) 8px calc(100% - 13px) / 28px 3px no-repeat,
+    linear-gradient(#ffffff8c, #ffffff8c) 8px calc(100% - 7px) / 46px 2px no-repeat,
+    linear-gradient(#0b1840, #4a72b4);
+}
+.mini.framed {
+  background:
+    linear-gradient(#12234a, #12234a) 6px calc(100% - 10px) / 28px 3px no-repeat,
+    linear-gradient(#12234a80, #12234a80) 6px calc(100% - 5px) / 46px 2px no-repeat,
+    linear-gradient(#0b1840, #4a72b4) center 6px / calc(100% - 12px) calc(100% - 24px) no-repeat,
+    #edf2fb;
+}
+.layouts input:checked ~ .mini { outline: 1.5px solid var(--accent); outline-offset: 3px; }
+.layouts input:checked ~ span { color: var(--text); }
+.layouts label:hover span { color: var(--text); }
+.layouts input:focus-visible ~ .mini { outline: 2px solid var(--text); outline-offset: 3px; }
+.layouts + .check { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--edge-soft); }
+.note + .check, .note ~ .check.back-only { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--edge-soft); }
+.check { display: flex; align-items: center; gap: 10px; color: var(--text); cursor: pointer; }
+
+input[type='checkbox'] { display: grid; place-items: center; width: 16px; height: 16px; margin: 0; border: 1px solid var(--muted); border-radius: 3px; appearance: none; -webkit-appearance: none; cursor: pointer; }
+input[type='checkbox']::after { content: ''; width: 4px; height: 8px; margin-top: -2px; border: solid var(--page); border-width: 0 2px 2px 0; transform: rotate(45deg); opacity: 0; }
+input[type='checkbox']:checked { border-color: var(--text); background: var(--text); }
+input[type='checkbox']:checked::after { opacity: 1; }
+input[type='checkbox']:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Sliders: name and value on one line, a fine rule to drag underneath. */
+.slider { display: grid; grid-template-columns: 1fr auto; align-items: baseline; row-gap: 2px; color: var(--second); }
+.slider + .slider { margin-top: 10px; }
+.slider output { grid-area: 1 / 2; color: var(--text); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.slider input { grid-column: 1 / -1; width: 100%; height: 20px; margin: 0; background: transparent; cursor: pointer; appearance: none; -webkit-appearance: none; }
+.slider input::-webkit-slider-runnable-track { height: 2px; background: var(--edge-soft); box-shadow: 0 0 0 0.5px #8a8c9955; }
+.slider input::-webkit-slider-thumb { width: 12px; height: 12px; margin-top: -5px; border: 0; border-radius: 50%; background: var(--text); -webkit-appearance: none; }
+.slider input::-moz-range-track { height: 2px; background: #8a8c9955; }
+.slider input::-moz-range-thumb { width: 12px; height: 12px; border: 0; border-radius: 50%; background: var(--text); }
+.slider input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.print-size { margin-top: 8px; color: var(--muted); font-size: 12px; }
+
+.swatches { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.swatches label { position: relative; display: block; aspect-ratio: 1; cursor: pointer; }
+.swatches input { position: absolute; opacity: 0; }
+.swatches span { display: grid; place-items: center; width: 100%; height: 100%; border: 1px solid #8a8c9966; border-radius: 4px; }
+/* "Match the sky": the sky's colour on one side of the fold, the paper it brings on the other. */
+.swatches .auto { background: linear-gradient(135deg, var(--sky, #13306b) calc(50% - 0.5px), #8a8c9980 50%, var(--mount, #edf2fb) calc(50% + 0.5px)); }
+.swatches .add { color: var(--second); }
+/* The ring stays inside its own cell, so it never covers a neighbour. */
+.swatches input:checked + * { border: 2px solid var(--accent); box-shadow: inset 0 0 0 2px var(--surface); }
+.swatches input:focus-visible + * { outline: 2px solid var(--text); outline-offset: 1px; }
+
+#picker { margin-top: 12px; }
+#picker[hidden] { display: none; }
+#picker .area { position: relative; height: 128px; border-radius: 10px; cursor: crosshair; touch-action: none; background: linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, hsl(var(--hue) 100% 50%)); }
+#picker .area i { position: absolute; width: 12px; height: 12px; border: 2px solid #fff; border-radius: 50%; box-shadow: 0 0 3px #000a; transform: translate(-50%, -50%); pointer-events: none; }
+#picker .hue { width: 100%; height: 8px; margin: 12px 0; border-radius: 4px; cursor: pointer; background: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00); appearance: none; -webkit-appearance: none; }
+#picker .hue::-webkit-slider-thumb { width: 16px; height: 16px; border: 2px solid #fff; border-radius: 50%; background: transparent; box-shadow: 0 0 3px #000a; -webkit-appearance: none; }
+#picker .hue::-moz-range-thumb { width: 12px; height: 12px; border: 2px solid #fff; border-radius: 50%; background: transparent; }
+.hex-row { display: flex; align-items: center; gap: 8px; color: var(--second); }
+.chosen { width: 24px; height: 24px; border-radius: 4px; }
+.hex { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--text); font: 13px var(--font); }
+
+.secondary { width: 100%; height: 40px; margin-top: 12px; border: 1px solid var(--edge-soft); border-radius: 6px; background: none; color: var(--text); font: 500 13px var(--font); cursor: pointer; }
+.secondary:hover { background: var(--raise); }
+#photo-error, #download-error { margin-top: 8px; color: #ffb3a7; font-size: 12px; }
+body.pale #photo-error, body.pale #download-error { color: #a3311f; }
+
+/* Download, below */
+#options .dock { position: absolute; z-index: 2; bottom: 16px; left: 50%; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 16px; padding: 4px 4px 4px 18px; transform: translateX(-50%); white-space: nowrap; }
+#caption { color: var(--second); font-variant-numeric: tabular-nums; }
+#download-error { order: 3; width: 100%; margin: 0 0 6px; text-align: center; white-space: normal; }
+#download { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; min-width: 200px; padding: 0 20px; border: 0; border-radius: 10px; background: var(--accent); color: var(--on-accent); font: 600 13px var(--font); cursor: pointer; }
+#download:hover { filter: brightness(1.08); }
+body.pale #download:hover { filter: none; background: #35333a; }
+#download:active { transform: scale(0.99); }
+#download:disabled { opacity: 0.6; cursor: progress; }
+.secondary:focus-visible, #download:focus-visible, #flip:focus-visible, .remove:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Only what applies to the format, side and background in hand is shown. */
+#options[data-format='stamp'] .postcard-only,
+#options[data-format='postcard'] .stamp-only,
+#options[data-side='front'] .back-only,
+#options[data-side='back'] .front-only,
+#options[data-photo='false'] .photo-field,
+#options[data-format='postcard'][data-side='front'][data-layout='full'] .paper-field { display: none; }
+
+/* A narrower window moves the card between the two side panels. */
+@media (max-width: 1279px) {
+  #studio .stage { padding-left: 112px; padding-right: 328px; }
+}
+
+/* Phones and small tablets: card first, then the same panels in one column. */
+@media (max-width: 960px) {
+  #studio[open] { overflow-y: auto; }
+  #studio .stage { position: relative; inset: auto; height: 56dvh; min-height: 340px; padding: 160px 16px 12px; }
+  #options { display: flex; flex-direction: column; gap: 10px; padding: 0 12px 12px; }
+  #options .format-bar { top: 52px; white-space: nowrap; }
+  .format-bar span { padding: 0 12px; }
+  #studio #close { top: 10px; left: 8px; }
+  #options .sky-rail, #options .inspector { position: static; width: auto; max-height: none; margin: 0; }
+  #options .sky-rail { --tile: 52px; }
+  #options .sky-rail legend { text-align: left; }
+  .skies { flex-direction: row; overflow-x: auto; padding: 4px; }
+  #options .dock { position: sticky; bottom: 12px; left: auto; transform: none; padding: 4px; white-space: normal; }
+  #caption { width: 100%; padding-top: 4px; text-align: center; font-size: 12px; }
+  #download { width: 100%; }
+}
+@media (max-width: 380px) {
+  .format-bar svg { display: none; }
+}

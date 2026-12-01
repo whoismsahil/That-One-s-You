@@ -1,11 +1,12 @@
 /** The export dialog: choose a format, style it, download it. */
-import { loadFonts, render, THEMES, writingInk, type Design, type ThemeName } from './card.ts'
+import { loadFonts, POSTCARD, render, THEMES, writingInk, type Design, type ThemeName } from './card.ts'
 import { createPicker } from './picker.ts'
 import { paintPhoto, readPhoto, type Photo } from './photo.ts'
 import { asPage } from './pages.ts'
 import { paintSpace } from './space.ts'
 import { zip } from './zip.ts'
 import { createWriting } from './writing.ts'
+import { DPI, inches, printSize, tagDpi } from './print.ts'
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
 
@@ -27,6 +28,7 @@ export function createStudio() {
     ...Object.entries(THEMES).map(([key, theme]) => {
       const label = document.createElement('label')
       label.className = 'sky-option'
+      label.title = theme.label
       label.innerHTML = `<input type="radio" name="theme" value="${key}" ${key === DEFAULT_THEME ? 'checked' : ''}><canvas width="480" height="360" aria-hidden="true"></canvas><span>${theme.label}</span>`
       return label
     }),
@@ -34,6 +36,7 @@ export function createStudio() {
   // The last tile holds the person's own picture.
   const own = document.createElement('label')
   own.className = 'sky-option'
+  own.title = 'Your photo'
   own.innerHTML = '<input type="radio" name="theme" value="photo"><canvas width="480" height="360" aria-hidden="true"></canvas><span>Your photo</span>'
   // The cross sits beside the label, not inside it, so pressing it does not select the tile.
   const ownTile = document.createElement('div')
@@ -74,8 +77,9 @@ export function createStudio() {
     ctx.fillRect(0, 0, 480, 360)
     if (picture) return paintPhoto(ctx, { image: picture, zoom: 1, x: 0.5, y: 0.5, dim: 0 }, 0, 0, 480, 360)
     ctx.fillStyle = pale ? '#545870' : '#a4a5b2'
-    ctx.fillRect(210, 177, 60, 6)
-    ctx.fillRect(237, 150, 6, 60)
+    // Heavy enough to survive being shown on a small square tile.
+    ctx.fillRect(180, 171, 120, 18)
+    ctx.fillRect(231, 120, 18, 120)
   }
 
   // Without a photo, choosing the tile asks for one and leaves the current sky selected.
@@ -147,7 +151,18 @@ export function createStudio() {
       const current = design()
       form.dataset.photo = String(Boolean(current.photo))
       form.dataset.format = current.format
-      button.textContent = current.format === 'postcard' ? 'Download both sides' : 'Download PNG'
+      action.textContent = current.format === 'postcard' ? 'Download both sides' : 'Download PNG'
+      // The sky tiles have no visible names, so the chosen one is named here.
+      const sky = current.photo ? 'Your photo' : THEMES[current.theme].label
+      const [width, height] = current.format === 'stamp' ? [current.width, current.height] : POSTCARD
+      // The first paper swatch shows the colours it will actually use.
+      const used = current.photo ? THEMES.space : THEMES[current.theme]
+      const auto = form.querySelector<HTMLElement>('.swatches .auto')!
+      auto.style.setProperty('--sky', used.base[0])
+      auto.style.setProperty('--mount', used.mount)
+      const detail = current.format === 'stamp' ? '' : current.side === 'front' ? ' · Front' : ' · Back'
+      $('caption').textContent = `${sky}${detail} · ${printSize(width, height)}`
+      $('print-size').textContent = `${current.width} × ${current.height} px, printed at ${DPI} dpi`
       form.dataset.side = current.side
       flip.hidden = current.format !== 'postcard'
       const label = current.side === 'front' ? 'Flip to back' : 'Flip to front'
@@ -169,7 +184,7 @@ export function createStudio() {
               ? `${value.toFixed(1)}×`
               : ['px', 'py', 'dim'].includes(input.name)
                 ? `${Math.round(value * 100)}%`
-                : `${value}`
+                : inches(value)
       }
       const writing = current.format === 'postcard' && current.side === 'back'
       render(canvas, { ...current, hideWriting: writing })
@@ -201,6 +216,7 @@ export function createStudio() {
 
 
   const button = $<HTMLButtonElement>('download')
+  const action = button.querySelector('span')!
   const downloadError = $<HTMLElement>('download-error')
 
   /** Draws one design off screen, so the preview (and the fields over it) is left alone. */
@@ -208,7 +224,11 @@ export function createStudio() {
     const output = document.createElement('canvas')
     render(output, chosen)
     return new Promise((resolve, reject) =>
-      output.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('Could not draw the image'))), 'image/png'),
+      output.toBlob(async (blob) => {
+        if (!blob) return reject(new Error('Could not draw the image'))
+        const tagged = tagDpi(new Uint8Array(await blob.arrayBuffer()))
+        resolve(new Blob([tagged], { type: 'image/png' }))
+      }, 'image/png'),
     )
   }
 

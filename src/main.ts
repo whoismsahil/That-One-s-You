@@ -1,11 +1,17 @@
 import './fonts.css'
 import './style.css'
+import './float.css'
+import './studio.css'
+import './about.css'
 import { cleanName } from './input.ts'
+import { drawKeepsakes } from './keepsakes.ts'
+import { runLoader } from './loader.ts'
 import { asPage } from './pages.ts'
 import { startBackdrop } from './backdrop.ts'
 import { couple, HEART_BOX } from './couple.ts'
 import { drawDiagram } from './diagram.ts'
 import { startMotes } from './motes.ts'
+import { startSpy } from './spy.ts'
 import { myth, remember, unknownName } from './myth.ts'
 import { seeded } from './random.ts'
 import { constellation, type Star } from './sky.ts'
@@ -351,17 +357,20 @@ startMotes(byId<HTMLCanvasElement>('motes'))
 
 const about = byId<HTMLDialogElement>('about')
 const showAbout = asPage(about)
+const markSection = startSpy(about)
 byId<HTMLButtonElement>('info').addEventListener('click', () => {
   drawDiagram(byId<HTMLElement>('diagram'), input.value)
+  drawKeepsakes(about, input.value)
   showAbout()
+  markSection()
 })
 dressHeart()
 startBackdrop(byId<HTMLElement>('backdrop'))
 startWordmark(document.querySelector<HTMLElement>('.brand')!)
 
 const openStudio = createStudio()
-for (const button of document.querySelectorAll<HTMLButtonElement>('[data-export]'))
-  button.addEventListener('click', () => openStudio(input.value.trim(), button.dataset.export as 'postcard' | 'stamp'))
+byId<HTMLButtonElement>('share').addEventListener('click', () => openStudio(input.value.trim(), 'postcard'))
 
 input.value = cleanName(new URLSearchParams(location.search).get('name') ?? '', input.maxLength)
-update()
+// A shared sky starts forming as the opening screen parts, so it is not missed.
+runLoader(document.getElementById('loader')).then(update)

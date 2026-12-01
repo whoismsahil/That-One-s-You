@@ -121,7 +121,7 @@ export async function loadFonts() {
 
 type Box = { x: number; y: number; w: number; h: number }
 
-function figure(ctx: CanvasRenderingContext2D, sky: Constellation, box: Box, theme: Theme, heartSize: number) {
+function figure(ctx: CanvasRenderingContext2D, sky: Constellation, box: Box, theme: Theme, heartSize: number, weight = 1) {
   const { stars, edges, heart } = sky
   if (!stars.length) return
   const xs = stars.map((s) => s.x)
@@ -137,7 +137,7 @@ function figure(ctx: CanvasRenderingContext2D, sky: Constellation, box: Box, the
     x: box.x + box.w / 2 + (stars[i].x - middle.x) * scale,
     y: box.y + box.h / 2 + (stars[i].y - middle.y) * scale,
   })
-  const unit = box.w / 900
+  const unit = (box.w / 900) * weight
   const radius = (m: number) => Math.max(3.4, 11 - m * 1.7) * unit
 
   ctx.save()
@@ -240,13 +240,6 @@ function wordmark(ctx: CanvasRenderingContext2D, art: Box, theme: Theme) {
   ctx.textBaseline = 'alphabetic'
   ctx.font = `400 30px ${FONT}`
   ctx.fillText('THAT ONE’S YOU', art.x + 44, art.y + 78)
-}
-
-function titles(ctx: CanvasRenderingContext2D, tale: Myth, centre: number, top: number, width: number) {
-  ctx.textAlign = 'center'
-  fitText(ctx, tale.name, width, NAME_STYLE.size, NAME_STYLE.weight)
-  ctx.fillText(tale.name, centre, top + 78)
-  tagline(ctx, tale.epithet, centre, top + 146, width)
 }
 
 function postcardFront(ctx: CanvasRenderingContext2D, d: Design, theme: Theme) {
@@ -454,46 +447,102 @@ function postcardBack(ctx: CanvasRenderingContext2D, d: Design, theme: Theme) {
   }
 }
 
+/**
+ * Name and legend sit bottom left on the mount, the wordmark bottom right on the
+ * legend's baseline. A long legend takes the whole line and the wordmark drops below.
+ */
+function stampTitles(ctx: CanvasRenderingContext2D, tale: Myth, art: Box, ink: string) {
+  const [left, right, foot] = [art.x, art.x + art.w, art.y + art.h]
+  const mark = 'THAT ONE’S YOU'
+  const markFont = () => {
+    ctx.font = `400 26px ${FONT}`
+    ctx.letterSpacing = '2px'
+  }
+  ctx.save()
+  ctx.fillStyle = ink
+  ctx.textBaseline = 'alphabetic'
+
+  markFont()
+  const taken = ctx.measureText(mark).width
+  ctx.font = `400 ${TAGLINE_SIZE}px ${FONT}`
+  ctx.letterSpacing = `${TAGLINE_SIZE * 0.08}px`
+  const beside = ctx.measureText(tale.epithet.toLocaleUpperCase()).width <= art.w - taken - 40
+  const lift = beside ? 0 : 20
+
+  ctx.textAlign = 'left'
+  ctx.letterSpacing = '0px'
+  fitText(ctx, tale.name, art.w, NAME_STYLE.size, NAME_STYLE.weight)
+  ctx.fillText(tale.name, left, foot + 114 - lift)
+  tagline(ctx, tale.epithet, left, foot + 178 - lift, art.w)
+
+  markFont()
+  ctx.textAlign = 'right'
+  ctx.globalAlpha = 0.7
+  ctx.fillText(mark, right, foot + (beside ? 178 : 210))
+  ctx.restore()
+}
+
+/**
+ * Bites round holes out of the four edges. Every side has a whole number of steps
+ * and a hole on each corner, so the corners come out alike.
+ */
+function perforate(ctx: CanvasRenderingContext2D, edge: Box, radius: number) {
+  ctx.save()
+  ctx.globalCompositeOperation = 'destination-out'
+  const hole = (x: number, y: number) => {
+    ctx.beginPath()
+    ctx.arc(x, y, radius, 0, Math.PI * 2)
+    ctx.fill()
+  }
+  const across = Math.max(2, Math.round(edge.w / (radius * 2.9)))
+  const down = Math.max(2, Math.round(edge.h / (radius * 2.9)))
+  for (let i = 0; i <= across; i++) {
+    const x = edge.x + (edge.w * i) / across
+    hole(x, edge.y)
+    hole(x, edge.y + edge.h)
+  }
+  for (let i = 1; i < down; i++) {
+    const y = edge.y + (edge.h * i) / down
+    hole(edge.x, y)
+    hole(edge.x + edge.w, y)
+  }
+  ctx.restore()
+}
+
 function stamp(ctx: CanvasRenderingContext2D, d: Design, theme: Theme) {
   const [W, H] = [d.width, d.height]
-  const margin = 40
+  const margin = 36
+  const inset = 116
+  const ink = d.paper ? inkFor(d.paper) : theme.mountInk
   ctx.fillStyle = d.paper || theme.mount
   ctx.fillRect(margin, margin, W - margin * 2, H - margin * 2)
 
-  const art: Box = { x: 110, y: 110, w: W - 220, h: H - 400 }
+  const art: Box = { x: inset, y: inset, w: W - inset * 2, h: H - inset - 296 }
   if (d.photo) paintPhoto(ctx, d.photo, art.x, art.y, art.w, art.h)
   else sky(ctx, art, theme, d.name)
+  // A fine rule just outside the picture, as on an engraved stamp.
   ctx.save()
-  // Over a photo, a soft shadow keeps the stars and lettering readable.
+  ctx.strokeStyle = ink
+  ctx.globalAlpha = 0.35
+  ctx.lineWidth = 2
+  ctx.strokeRect(art.x - 13, art.y - 13, art.w + 26, art.h + 26)
+  ctx.restore()
+
+  ctx.save()
+  // Over a photo, a soft shadow keeps the stars readable.
   if (d.photo) {
     ctx.shadowColor = '#000000b3'
     ctx.shadowBlur = 14
   }
-  figure(ctx, constellation(d.name, art.h > art.w * 0.9), { x: art.x + 70, y: art.y + 150, w: art.w - 140, h: art.h - 220 }, theme, 36)
-  wordmark(ctx, art, d.photo ? THEMES.space : theme)
+  const room: Box = { x: art.x + 60, y: art.y + 90, w: art.w - 120, h: art.h - 180 }
+  figure(ctx, constellation(d.name, art.h > art.w * 0.9), room, theme, 36, 1.35)
   ctx.restore()
-  ctx.fillStyle = d.paper ? inkFor(d.paper) : theme.mountInk
-  titles(ctx, myth(d.name), W / 2, art.y + art.h + 30, art.w)
+  stampTitles(ctx, myth(d.name), art, ink)
 
+  // The holes are cut right through, so the PNG keeps a transparent perforated edge.
+  // A higher setting means smaller, closer teeth.
   if (d.perforation > 0) {
-    // Punch the holes out so the PNG keeps a transparent perforated edge.
-    // A higher setting means smaller, closer teeth.
-    const radius = 22 / Math.max(0.5, d.perforation)
-    ctx.globalCompositeOperation = 'destination-out'
-    const holes = (from: [number, number], to: [number, number]) => {
-      const count = Math.max(2, Math.round(Math.hypot(to[0] - from[0], to[1] - from[1]) / (radius * 3)))
-      for (let i = 0; i <= count; i++) {
-        ctx.beginPath()
-        ctx.arc(from[0] + ((to[0] - from[0]) * i) / count, from[1] + ((to[1] - from[1]) * i) / count, radius, 0, Math.PI * 2)
-        ctx.fill()
-      }
-    }
-    const [l, t, r, b] = [margin, margin, W - margin, H - margin]
-    holes([l, t], [r, t])
-    holes([l, b], [r, b])
-    holes([l, t], [l, b])
-    holes([r, t], [r, b])
-    ctx.globalCompositeOperation = 'source-over'
+    perforate(ctx, { x: margin, y: margin, w: W - margin * 2, h: H - margin * 2 }, 19 / Math.max(0.5, d.perforation))
   }
 }
 

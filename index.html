@@ -12,6 +12,19 @@
   <body>
     <noscript><p style="padding: 24px; color: #f6f4ff">That One’s You needs JavaScript to draw your stars.</p></noscript>
 
+    <div id="loader" role="status" aria-label="Loading">
+      <span class="half upper"></span>
+      <span class="half lower"></span>
+      <svg class="pair" viewBox="0 0 200 64" width="200" height="64" aria-hidden="true">
+        <line x1="31" y1="43" x2="169" y2="21" pathLength="1" />
+        <circle class="halo first" cx="20" cy="45" r="11" />
+        <circle class="light first" cx="20" cy="45" r="4.5" />
+        <circle class="halo second" cx="180" cy="19" r="9" />
+        <circle class="light second" cx="180" cy="19" r="3.5" />
+      </svg>
+      <span class="word" aria-hidden="true"><span><b>Loading</b><b>Look up</b></span></span>
+    </div>
+
     <canvas id="space" aria-hidden="true"></canvas>
     <div id="twinkles" aria-hidden="true"></div>
     <canvas id="motes" aria-hidden="true"></canvas>
@@ -24,8 +37,7 @@
       <header>
         <span class="brand" role="img" aria-label="That One’s You"><span aria-hidden="true"><span class="word"><i style="--i: 0">T</i><i style="--i: 1">h</i><i style="--i: 2">a</i><i style="--i: 3">t</i></span> <span class="word"><i style="--i: 4">O</i><i style="--i: 5">n</i><i style="--i: 6">e</i><i style="--i: 7">’</i><i style="--i: 8">s</i></span> <span class="word"><i style="--i: 9">Y</i><i style="--i: 10">o</i><i style="--i: 11">u</i></span></span></span>
         <nav id="keep" aria-label="Keep your constellation">
-          <button type="button" data-export="postcard">Postcard</button>
-          <button type="button" data-export="stamp">Stamp</button>
+          <button type="button" id="share"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4" /><path d="m7 8 5-5 5 5" /><path d="M5 13v6h14v-6" /></svg>Share</button>
         </nav>
       </header>
 
@@ -49,54 +61,117 @@
     <div id="chip" aria-hidden="true"><b></b><span></span></div>
 
     <fieldset id="backdrop" aria-label="Background"></fieldset>
-    <button type="button" id="info" aria-label="About That One’s You" aria-haspopup="dialog">i</button>
+    <button type="button" id="info" aria-label="About That One’s You" aria-haspopup="dialog">
+      <!-- A serif "i", drawn as a shape so that it needs no extra font. -->
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+        <circle fill="currentColor" cx="12.4" cy="4.4" r="2.4" />
+        <path fill="currentColor" d="M7.4 9.2h7.4v10.2c0 .9.5 1.3 2 1.4V22H7.6v-1.2c1.5-.1 2-.5 2-1.4v-7.6c0-.9-.6-1.4-2.2-1.5z" />
+      </svg>
+    </button>
 
-    <dialog id="about" aria-labelledby="about-title">
-      <header>
-        <h2 id="about-title">Your name, as stars</h2>
-        <form method="dialog"><button class="back"><span aria-hidden="true">←</span> Back</button></form>
-      </header>
+    <dialog id="about" aria-labelledby="about-title" tabindex="-1" autofocus>
+      <form method="dialog" class="about-home"><button class="home-link">Back to your sky</button></form>
+      <nav class="spy" aria-label="On this page">
+        <button type="button" data-to="about-hello">Hello</button>
+        <button type="button" data-to="about-name">Say a name</button>
+        <button type="button" data-to="about-stars">Become stars</button>
+        <button type="button" data-to="about-notebook">In your notebook</button>
+        <button type="button" data-to="about-send">Send it</button>
+        <button type="button" data-to="about-secret">A secret</button>
+        <button type="button" data-to="about-ages">Long ago</button>
+        <button type="button" data-to="about-names">The names</button>
+      </nav>
 
-      <figure id="diagram"></figure>
+      <div class="journal">
+        <figure class="hero taped" id="about-hello">
+          <canvas data-keepsake="stamp" data-sky="haze" role="img"></canvas>
+        </figure>
 
-      <section>
-        <p>Each letter lights one star, up to 18. Short names get faint companions.</p>
-        <p>The same name always draws the same shape, and its lines never cross.</p>
-        <p>A little secret: type two names with “loves” between them, like <em>Romeo loves Juliet</em>.</p>
-      </section>
+        <h2 id="about-title">For anyone who still looks up</h2>
+        <p>I love the night sky. The way it makes a long day feel small, and the way people have always joined its dots into stories about themselves.</p>
+        <p>I wanted you to have one of those stories too: a patch of sky with your name on it, that you can hold.</p>
+        <p class="signature">- Sahil</p>
 
-      <section>
-        <h3>Constellations</h3>
-        <dl class="timeline">
-          <div><dt>Antiquity</dt><dd>Several figures we know go back to Mesopotamia. India marks the Moon’s path with nakshatras</dd></div>
-          <div><dt>c. 150 CE</dt><dd>Ptolemy lists 48 in the <cite>Almagest</cite></dd></div>
-          <div><dt>1930</dt><dd>Official boundaries are published for the 88 the International Astronomical Union recognises</dd></div>
-        </dl>
-      </section>
+        <ol class="path">
+          <li id="about-name">
+            <span class="step">one</span>
+            <h3>Say a name</h3>
+            <p>Yours, a friend’s, your cat’s. Each letter lights one star, up to 18, and short names get faint companions.</p>
+          </li>
+          <li id="about-stars">
+            <span class="step">two</span>
+            <h3>Watch it become stars</h3>
+            <p>The same name always draws the same shape. The first letter shines brightest, and the lines never cross.</p>
+            <figure id="diagram"></figure>
+          </li>
+          <li id="about-notebook">
+            <span class="step">three</span>
+            <h3>Keep it in your notebook</h3>
+            <p>Print a stamp and stick it beside the day you want to remember.</p>
+            <figure class="notebook">
+              <span class="date"></span>
+              <svg class="doodle" viewBox="0 0 64 44" aria-hidden="true">
+                <path d="M16 4l3 9 10 1-8 6 3 10-8-6-9 5 4-9-7-7 10 0z" />
+                <path d="M47 22l2 6 6 1-5 3 1 7-5-4-6 2 3-6-3-5 6 1z" />
+                <path d="M27 24q8 6 14 4" stroke-dasharray="2 4" />
+              </svg>
+              <span class="scrap" aria-hidden="true"></span>
+              <span class="stuck"><canvas data-keepsake="stamp" data-sky="golden" role="img"></canvas></span>
+              <span class="scribble" aria-hidden="true">
+                that one’s me!
+                <svg viewBox="0 0 60 40"><path d="M52 4C50 26 32 34 8 28" /><path d="M17 21L7 28l11 7" /></svg>
+              </span>
+              <figcaption>the night I found my stars</figcaption>
+            </figure>
+          </li>
+          <li id="about-send">
+            <span class="step">four</span>
+            <h3>Send it to someone you love</h3>
+            <p>Share it as a postcard with the people you love, as a memory to keep. Write a few words on the back and send it their way.</p>
+            <figure class="sent">
+              <canvas data-keepsake="postcard" data-sky="dream" role="img"></canvas>
+            </figure>
+          </li>
+          <li id="about-secret">
+            <span class="step">psst</span>
+            <h3>A little secret</h3>
+            <p>Type two names with “loves” between them, like <em>Romeo loves Juliet</em>.</p>
+          </li>
+        </ol>
 
-      <section>
-        <h3>Names</h3>
-        <p>Some common names are already known here. Others are looked up by first name on <a href="https://en.wiktionary.org/" target="_blank" rel="noopener noreferrer">Wiktionary</a>, and the app does not store it. The name does appear in the page address, so you can share your sky. Nicknames made for fun are not sent.</p>
-        <p>Anyone can edit Wiktionary and it is read automatically, so check before relying on it. Its text is shared under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>. Legends are made up, for delight.</p>
-      </section>
+        <section id="about-ages">
+          <h3>People have done this for ages</h3>
+          <dl class="ages">
+            <div><dt>Antiquity</dt><dd>Several figures we know go back to Mesopotamia. India marks the Moon’s path with nakshatras.</dd></div>
+            <div><dt>c. 150 CE</dt><dd>Ptolemy lists 48 constellations in the <cite>Almagest</cite>.</dd></div>
+            <div><dt>1930</dt><dd>Official boundaries are published for the 88 the International Astronomical Union recognises.</dd></div>
+          </dl>
+        </section>
+
+        <section class="fine" id="about-names">
+          <h3>About the names</h3>
+          <p>Some common names are already known here. Others are looked up by first name on <a href="https://en.wiktionary.org/" target="_blank" rel="noopener noreferrer">Wiktionary</a>, and the app does not store it. The name does appear in the page address, so you can share your sky. Nicknames made for fun are not sent.</p>
+          <p>Anyone can edit Wiktionary and it is read automatically, so check before relying on it. Its text is shared under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>. Legends are made up, for delight.</p>
+        </section>
+      </div>
+
     </dialog>
 
     <dialog id="studio" aria-label="Postcard and stamp studio" tabindex="-1" autofocus>
+      <button type="button" id="close" class="home-link">Back to your sky</button>
       <div class="stage"><canvas id="preview" role="img"></canvas><div id="writing" hidden></div><button type="button" id="flip"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8" /><path d="M21 3v5h-5" /><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16" /><path d="M3 21v-5h5" /></svg></button></div>
       <form id="options">
-        <div class="top">
-          <div class="segmented" role="radiogroup" aria-label="Format">
-            <label><input type="radio" name="format" value="postcard" checked /><span>Postcard</span></label>
-            <label><input type="radio" name="format" value="stamp" /><span>Stamp</span></label>
-          </div>
-          <button type="button" id="close" class="back"><span aria-hidden="true">←</span> Back</button>
+        <div class="format-bar" role="radiogroup" aria-label="Format">
+          <label><input type="radio" name="format" value="postcard" checked /><span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M13 8v8" /><path d="M16 9h2v2h-2z" /></svg>Postcard</span></label>
+          <label><input type="radio" name="format" value="stamp" /><span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h2a2 2 0 0 0 4 0h2a2 2 0 0 0 4 0h2v3a2 2 0 0 0 0 4v2a2 2 0 0 0 0 4v3h-2a2 2 0 0 0-4 0h-2a2 2 0 0 0-4 0H5v-3a2 2 0 0 0 0-4v-2a2 2 0 0 0 0-4z" /></svg>Stamp</span></label>
         </div>
 
         <input type="hidden" name="side" value="front" />
 
-        <fieldset><legend>Sky</legend><div id="themes" class="skies"></div><p id="photo-error" role="alert" hidden></p></fieldset>
+        <fieldset class="sky-rail"><legend>Sky</legend><div id="themes" class="skies"></div><p id="photo-error" role="alert" hidden></p></fieldset>
         <input type="file" id="photo-file" accept="image/*" hidden />
 
+        <div class="inspector">
         <fieldset class="photo-field">
           <legend>Your photo</legend>
           <label class="slider"><span>Zoom</span><input type="range" name="zoom" min="1" max="3" step="0.05" value="1" /><output></output></label>
@@ -110,27 +185,29 @@
         <input type="hidden" name="address" />
         <input type="hidden" name="from" />
 
-        <p class="postcard-only back-only note">Write your name and the address on the card</p>
-
-        <fieldset class="postcard-only front-only">
-          <legend>Layout</legend>
-          <div class="chips">
-            <label class="chip"><input type="radio" name="layout" value="full" checked /><span>Full sky</span></label>
-            <label class="chip"><input type="radio" name="layout" value="framed" /><span>Framed</span></label>
+        <fieldset class="postcard-only">
+          <legend class="unseen">Postcard options</legend>
+          <p class="back-only note">Write your name and the address straight onto the card.</p>
+          <div class="layouts front-only" role="radiogroup" aria-label="Layout">
+            <label><input type="radio" name="layout" value="full" checked /><i class="mini full" aria-hidden="true"></i><span>Full sky</span></label>
+            <label><input type="radio" name="layout" value="framed" /><i class="mini framed" aria-hidden="true"></i><span>Framed</span></label>
           </div>
+          <label class="check front-only"><input type="checkbox" name="story" checked />Print the story</label>
+          <label class="check back-only"><input type="checkbox" name="postmark" checked />Add a postmark</label>
         </fieldset>
 
         <fieldset class="stamp-only sliders">
-          <legend>Size and edge</legend>
+          <legend>Size</legend>
           <label class="slider"><span>Width</span><input type="range" name="width" min="900" max="1800" step="20" value="1200" /><output></output></label>
           <label class="slider"><span>Height</span><input type="range" name="height" min="900" max="1800" step="20" value="1500" /><output></output></label>
           <label class="slider"><span>Perforation</span><input type="range" name="perforation" min="0" max="2" step="0.1" value="1" /><output></output></label>
+          <p class="print-size" id="print-size"></p>
         </fieldset>
 
         <fieldset class="paper-field">
           <legend>Paper</legend>
           <div class="swatches">
-            <label title="Match the sky"><input type="radio" name="paper" value="" checked /><span class="auto">Auto</span></label>
+            <label title="Match the sky"><input type="radio" name="paper" value="" checked aria-label="Match the sky" /><span class="auto"></span></label>
             <label title="White"><input type="radio" name="paper" value="#ffffff" aria-label="White" /><span style="background: #ffffff"></span></label>
             <label title="Cream"><input type="radio" name="paper" value="#f1e6cc" aria-label="Cream" /><span style="background: #f1e6cc"></span></label>
             <label title="Blush"><input type="radio" name="paper" value="#f3cfd0" aria-label="Blush" /><span style="background: #f3cfd0"></span></label>
@@ -146,16 +223,13 @@
         </fieldset>
 
 
-        <div class="toggles postcard-only front-only">
-          <label><input type="checkbox" name="story" checked /> Story</label>
         </div>
 
-        <div class="toggles postcard-only back-only">
-          <label><input type="checkbox" name="postmark" checked /> Postmark</label>
+        <div class="dock">
+          <p id="caption" aria-live="polite"></p>
+          <p id="download-error" role="alert" hidden>The download could not be made. Please try again</p>
+          <button type="button" id="download"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11" /><path d="m7 11 5 5 5-5" /><path d="M5 20h14" /></svg><span>Download PNG</span></button>
         </div>
-
-        <p id="download-error" role="alert" hidden>The download could not be made. Please try again</p>
-        <button type="button" id="download">Download PNG</button>
       </form>
     </dialog>
     <script type="module" src="/src/main.ts"></script>
