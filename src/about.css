@@ -136,3 +136,8 @@ body.pale .taped::before {
 .journal .legal .made { margin-bottom: 4px; color: var(--second); font-size: 13px; }
 .journal .legal .mark { margin-bottom: 8px; }
 .journal .legal .pixel-heart { display: inline-block; width: 15px; height: 12.5px; margin: 0 2px; vertical-align: -1px; fill: var(--text); }
+.journal .legal .social { display: flex; justify-content: center; gap: 8px; margin-bottom: 20px; }
+.journal .legal .social a { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--line); border-radius: var(--r-tile); color: var(--muted); text-decoration: none; transition: color 0.2s, border-color 0.2s; }
+.journal .legal .social a:hover { border-color: var(--muted); color: var(--text); }
+.journal .legal .social a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.journal .legal .social svg { width: 18px; height: 18px; fill: currentColor; }
