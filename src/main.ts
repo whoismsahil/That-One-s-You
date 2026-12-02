@@ -239,6 +239,32 @@ function show(name: string) {
   text.replaceChildren(fact, link, '). ', story)
 }
 
+const story = byId<HTMLElement>('story')
+
+/**
+ * The page cannot scroll, so a long legend has to fit above the bottom edge: shrink its
+ * text a little, and only as a last resort show the first lines of it.
+ */
+function fitLegend() {
+  story.removeAttribute('style')
+  const limit = innerHeight - 16
+  const over = () => story.getBoundingClientRect().bottom > limit
+  let size = parseFloat(getComputedStyle(story).fontSize)
+  while (over() && size > 11) {
+    size -= 0.5
+    story.style.fontSize = `${size}px`
+  }
+  if (!over()) return
+  const line = parseFloat(getComputedStyle(story).lineHeight)
+  const lines = Math.max(2, Math.floor((limit - story.getBoundingClientRect().top) / line))
+  story.style.display = '-webkit-box'
+  story.style.setProperty('-webkit-box-orient', 'vertical')
+  story.style.setProperty('-webkit-line-clamp', String(lines))
+  story.style.overflow = 'hidden'
+}
+addEventListener('resize', fitLegend)
+document.fonts.ready.then(fitLegend)
+
 const chip = byId<HTMLElement>('chip')
 
 /** The label that floats above the star under the pointer. */
@@ -313,6 +339,7 @@ function update() {
     const reveal = () => {
       if (input.value.trim() !== name) return
       show(name)
+      fitLegend()
       mythBox.classList.add('shown')
       // The heart arrives last, once the typing has stopped.
       byId<SVGElement>('heart').classList.toggle('shown', couple(name) !== null)

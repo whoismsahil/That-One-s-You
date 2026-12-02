@@ -123,3 +123,13 @@ main > header { align-items: flex-start; }
 @media (max-width: 600px) {
   .caption { height: 258px; padding-bottom: 28px; }
 }
+
+/*
+ * The home page never scrolls. The name field is tall enough for its own letters (they
+ * need about 1.33 times the font size, and it used to be given 1.2), the page is exactly
+ * the height of the screen, and a long legend shrinks to fit rather than running off.
+ */
+#name { line-height: 1.4; }
+html, body { height: 100%; overflow: hidden; }
+main { height: 100dvh; min-height: 0; grid-template-rows: auto minmax(0, 1fr) auto; }
+#sky { min-height: 0; max-height: none; }
