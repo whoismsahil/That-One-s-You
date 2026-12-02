@@ -238,8 +238,8 @@ function wordmark(ctx: CanvasRenderingContext2D, art: Box, theme: Theme) {
   ctx.fillStyle = theme.text
   ctx.textAlign = 'left'
   ctx.textBaseline = 'alphabetic'
-  ctx.font = `400 30px ${FONT}`
-  ctx.fillText('THAT ONE’S YOU', art.x + 44, art.y + 78)
+  ctx.font = `400 24px ${FONT}`
+  ctx.fillText('THAT ONE’S YOU', art.x + 44, art.y + 74)
 }
 
 function postcardFront(ctx: CanvasRenderingContext2D, d: Design, theme: Theme) {

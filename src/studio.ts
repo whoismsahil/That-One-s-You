@@ -179,8 +179,8 @@ export function createStudio() {
       const auto = form.querySelector<HTMLElement>('.swatches .auto')!
       auto.style.setProperty('--sky', used.base[0])
       auto.style.setProperty('--mount', used.mount)
-      const detail = current.format === 'stamp' ? '' : current.side === 'front' ? ' · Front' : ' · Back'
-      $('caption').textContent = `${sky}${detail} · ${printSize(width, height)}`
+      const detail = current.format === 'stamp' ? '' : current.side === 'front' ? ' - Front' : ' - Back'
+      $('caption').textContent = `${sky}${detail} - ${printSize(width, height)}`
       $('print-size').textContent = `${current.width} × ${current.height} px, printed at ${DPI} dpi`
       form.dataset.side = current.side
       flip.hidden = current.format !== 'postcard'

@@ -329,13 +329,9 @@ function update() {
     await asked
     reveal()
   }, 900)
-  history.replaceState(null, '', `?name=${encodeURIComponent(name)}`)
 }
 
-input.addEventListener('input', () => {
-  update()
-  if (!input.value.trim()) history.replaceState(null, '', location.pathname)
-})
+input.addEventListener('input', update)
 
 input.addEventListener('keydown', (event) => {
   if (event.key !== 'Enter' || event.isComposing) return
@@ -376,10 +372,11 @@ startWordmark(document.querySelector<HTMLElement>('.brand')!)
 const openStudio = createStudio()
 byId<HTMLButtonElement>('share').addEventListener('click', () => openStudio(input.value.trim(), 'postcard'))
 
-// Opening a shared link shows that name. Reloading the page starts afresh instead:
-// the name is dropped from the address as well as from the field.
-const reloaded = (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)?.type === 'reload'
-if (reloaded && location.search) history.replaceState(null, '', location.pathname)
-input.value = reloaded ? '' : cleanName(new URLSearchParams(location.search).get('name') ?? '', input.maxLength)
+// A link that carries a name (/?name=Priya) opens with that sky. The name is read once and
+// then taken off the address, so it is not left showing, and a reload starts afresh.
+// Names typed here are never written to the address.
+const shared = cleanName(new URLSearchParams(location.search).get('name') ?? '', input.maxLength)
+if (location.search) history.replaceState(null, '', location.pathname)
+input.value = shared
 // A shared sky starts forming as the opening screen parts, so it is not missed.
 runLoader(document.getElementById('loader')).then(update)

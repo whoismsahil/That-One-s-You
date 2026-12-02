@@ -57,10 +57,9 @@ body.pale {
 /* The way home looks and sits the same on every page: quiet mono text, top left. */
 .home-link { padding: 8px; border: 0; background: none; color: var(--soft); font: 11px/16px 'Space Mono', ui-monospace, monospace; letter-spacing: 0.14em; text-transform: uppercase; white-space: nowrap; cursor: pointer; }
 .home-link:hover { color: var(--strong); }
-/* On phones the way home is stacked one word to a line, like the logo. */
-@media (max-width: 600px) {
-  .home-link { width: min-content; padding: 8px; line-height: 1.35; text-align: left; white-space: normal; }
-}
+/* The way home is stacked one word to a line, like the logo, on every screen size. */
+.home-link { width: min-content; padding: 8px; line-height: 1.35; text-align: left; white-space: normal; }
+
 
 /*
  * Home: one column down the top right. Share, then the three skies, then About.
@@ -110,8 +109,6 @@ main > header { align-items: flex-start; }
   #info { width: 44px; }
   #backdrop { width: 44px; padding: 6px 0; gap: 6px; }
   #backdrop label { width: 32px; height: 32px; }
-  /* The keyboard hints are for a physical keyboard, and would sit on the legend. */
-  .hints { display: none; }
 }
 
 /*
