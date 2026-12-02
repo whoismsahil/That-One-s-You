@@ -80,8 +80,6 @@ body.pale #about { --dot: #242a4040; }
   font-family: 'Shadows Into Light Two', cursive;
   text-align: left;
 }
-/* The thread along the spine. */
-.notebook::before { content: ''; position: absolute; top: 18px; bottom: 18px; left: 13px; border-left: 2px dashed #8d7b5c; }
 .notebook .date { position: absolute; top: 18px; right: 24px; font-size: 17px; transform: rotate(2deg); }
 .notebook svg { fill: none; stroke: var(--pen); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
 .notebook .doodle { position: absolute; top: 14px; left: 40px; width: 64px; }
