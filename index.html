@@ -35,10 +35,7 @@
 
     <main>
       <header>
-        <span class="brand" role="img" aria-label="That One’s You"><span aria-hidden="true"><span class="word"><i style="--i: 0">T</i><i style="--i: 1">h</i><i style="--i: 2">a</i><i style="--i: 3">t</i></span> <span class="word"><i style="--i: 4">O</i><i style="--i: 5">n</i><i style="--i: 6">e</i><i style="--i: 7">’</i><i style="--i: 8">s</i></span> <span class="word"><i style="--i: 9">Y</i><i style="--i: 10">o</i><i style="--i: 11">u</i></span></span></span>
-        <nav id="keep" aria-label="Keep your constellation">
-          <button type="button" id="share"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4" /><path d="m7 8 5-5 5 5" /><path d="M5 13v6h14v-6" /></svg>Share</button>
-        </nav>
+        <a class="brand" href="./" aria-label="That One’s You, back to the start"><span aria-hidden="true"><span class="word"><i style="--i: 0">T</i><i style="--i: 1">h</i><i style="--i: 2">a</i><i style="--i: 3">t</i></span> <span class="word"><i style="--i: 4">O</i><i style="--i: 5">n</i><i style="--i: 6">e</i><i style="--i: 7">’</i><i style="--i: 8">s</i></span> <span class="word"><i style="--i: 9">Y</i><i style="--i: 10">o</i><i style="--i: 11">u</i></span></span></a>
       </header>
 
       <svg id="sky" role="img" aria-label="An empty night sky">
@@ -60,14 +57,20 @@
 
     <div id="chip" aria-hidden="true"><b></b><span></span></div>
 
-    <fieldset id="backdrop" aria-label="Background"></fieldset>
-    <button type="button" id="info" aria-label="About That One’s You" aria-haspopup="dialog">
-      <!-- A serif "i", drawn as a shape so that it needs no extra font. -->
-      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-        <circle fill="currentColor" cx="12.4" cy="4.4" r="2.4" />
-        <path fill="currentColor" d="M7.4 9.2h7.4v10.2c0 .9.5 1.3 2 1.4V22H7.6v-1.2c1.5-.1 2-.5 2-1.4v-7.6c0-.9-.6-1.4-2.2-1.5z" />
-      </svg>
-    </button>
+    <div class="rail">
+        <nav id="keep" aria-label="Keep your constellation">
+            <button type="button" id="share" aria-label="Share" title="Share"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4" /><path d="m7 8 5-5 5 5" /><path d="M5 13v6h14v-6" /></svg></button>
+          </nav>
+      <fieldset id="backdrop" aria-label="Background"></fieldset>
+      <button type="button" id="info" aria-label="About That One’s You" aria-haspopup="dialog">
+        <!-- The icon is the one supplied for this app, drawn in the current text colour. -->
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true">
+          <path d="M11.5 14.9995C11.5 15.1321 11.5527 15.2593 11.6464 15.353C11.7402 15.4468 11.8674 15.4995 12 15.4995C12.1326 15.4995 12.2598 15.4468 12.3536 15.353C12.4473 15.2593 12.5 15.1321 12.5 14.9995V10.9805C12.5 10.8479 12.4473 10.7207 12.3536 10.6269C12.2598 10.5331 12.1326 10.4805 12 10.4805C11.8674 10.4805 11.7402 10.5331 11.6464 10.6269C11.5527 10.7207 11.5 10.8479 11.5 10.9805V14.9995Z" />
+          <path d="M12 9.49805C12.2761 9.49805 12.5 9.27419 12.5 8.99805C12.5 8.7219 12.2761 8.49805 12 8.49805C11.7239 8.49805 11.5 8.7219 11.5 8.99805C11.5 9.27419 11.7239 9.49805 12 9.49805Z" />
+          <path d="M12.0004 2.06445C13.9651 2.06445 15.8857 2.64705 17.5193 3.73856C19.153 4.83008 20.4262 6.3815 21.1781 8.19665C21.93 10.0118 22.1268 12.0091 21.7436 13.9361C21.3604 15.8631 20.4144 17.6332 19.0252 19.0225C17.636 20.4118 15.866 21.358 13.939 21.7415C12.0121 22.1249 10.0147 21.9283 8.19952 21.1766C6.3843 20.4248 4.83276 19.1517 3.74107 17.5182C2.64939 15.8847 2.0666 13.9642 2.06641 11.9995C2.06905 9.36551 3.11649 6.8402 4.97887 4.97762C6.84125 3.11505 9.36647 2.06737 12.0004 2.06445ZM12.0004 20.9315C13.7675 20.9315 15.4948 20.4074 16.9641 19.4257C18.4333 18.4439 19.5784 17.0485 20.2545 15.4159C20.9307 13.7833 21.1075 11.9869 20.7626 10.2538C20.4177 8.5207 19.5666 6.92882 18.317 5.67945C17.0673 4.43009 15.4753 3.57937 13.7421 3.23487C12.009 2.89038 10.2126 3.06759 8.58013 3.74409C6.94769 4.42059 5.55252 5.56599 4.57108 7.03544C3.58964 8.5049 3.06601 10.2324 3.06641 11.9995C3.06958 14.3677 4.01192 16.6381 5.68674 18.3125C7.36156 19.987 9.63212 20.9288 12.0004 20.9315Z" />
+        </svg>
+      </button>
+    </div>
 
     <dialog id="about" aria-labelledby="about-title" tabindex="-1" autofocus>
       <form method="dialog" class="about-home"><button class="home-link">Back to your sky</button></form>
@@ -153,6 +156,12 @@
           <p>Some common names are already known here. Others are looked up by first name on <a href="https://en.wiktionary.org/" target="_blank" rel="noopener noreferrer">Wiktionary</a>, and the app does not store it. The name does appear in the page address, so you can share your sky. Nicknames made for fun are not sent.</p>
           <p>Anyone can edit Wiktionary and it is read automatically, so check before relying on it. Its text is shared under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>. Legends are made up, for delight.</p>
         </section>
+
+        <footer class="legal">
+          <p class="made">Made with <svg class="pixel-heart" viewBox="12 23 130 108" role="img" aria-label="love"><path d="M82.9091 130.841H71.0909V119.761H59.2727V109.42H47.4545V98.3409H35.6364V88H23.8182V76.1818H12V44.4205H23.8182V34.0795H35.6364V23H59.2727V34.0795H71.0909V44.4205H82.9091V34.0795H94.7273V23H118.364V34.0795H130.182V44.4205H142V76.1818H130.182V88H118.364V98.3409H106.545V109.42H94.7273V119.761H82.9091V130.841Z" /></svg> by Mohammad Sahil</p>
+          <p class="mark">© 2026, Mohammad Sahil</p>
+          <p>That One’s You is made just for fun and entertainment. The legends are invented, so please don’t take them as fact.</p>
+        </footer>
       </div>
 
     </dialog>

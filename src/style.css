@@ -48,7 +48,7 @@ main > header {
   color: var(--ink);
   caret-color: var(--gold);
   font: 300 clamp(38px, 7vw, 64px)/1.2 var(--font);
-  letter-spacing: -0.02em;
+  letter-spacing: 0;
   text-transform: capitalize;
   text-align: center;
   text-shadow: 0 0 24px #0009;
@@ -59,20 +59,7 @@ main > header {
 #story { max-width: 40em; margin: 0 auto; font-size: 14px; font-weight: 400; line-height: 1.6; letter-spacing: 0.05em; overflow-wrap: anywhere; }
 #epithet { color: var(--gold); font-size: 12px; font-weight: 400; line-height: 1.4; letter-spacing: 0.08em; text-transform: uppercase; text-align: center; margin: 14px 0 16px; }
 #story a { color: var(--gold); }
-.pill {
-  font: 13px var(--font);
-  color: var(--ink);
-  background: var(--glass);
-  border: 1px solid var(--edge);
-  border-radius: 99px;
-  padding: 11px 20px;
-  cursor: pointer;
-  backdrop-filter: blur(10px);
-  transition: transform 0.2s, border-color 0.2s;
-}
-.pill:hover { transform: translateY(-1px); border-color: #ffffff66; }
-.pill.solid { background: var(--ink); color: #0a0d1c; border-color: var(--ink); }
-:is(.pill, input):focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+:is(input):focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 #figure, .star { transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1); }
 .line {
   stroke: #cfd6e8;
@@ -132,23 +119,13 @@ main > header { padding: 16px 16px 0 24px; }
 .hints { left: 24px; bottom: 20px; gap: 0; font-size: 12px; line-height: 16px; color: #a4a5b2; transition: opacity 0.2s ease-out; }
 .hints span + span::before { content: '·'; margin: 0 8px; color: #74757f; }
 main:has(#name:placeholder-shown) .hints { opacity: 0; visibility: hidden; }
-#chip { border-color: #ececf114; border-radius: 8px; background: #0d0e14f2; backdrop-filter: none; box-shadow: 0 8px 16px #0006; transition: opacity 0.15s ease-out, visibility 0.15s; }
-#chip b { border-radius: 4px; box-shadow: none; }
+#chip { border-color: #ececf114; border-radius: var(--r-tile); background: #0d0e14f2; backdrop-filter: none; box-shadow: 0 8px 16px #0006; transition: opacity 0.15s ease-out, visibility 0.15s; }
+#chip b { border-radius: var(--r-tiny); box-shadow: none; }
 #story { padding-top: 0; line-height: 1.6; }
 #story a { color: var(--ink); text-underline-offset: 3px; }
 .lift { transition: transform 0.2s ease-out, filter 0.2s ease-out; }
 .star:hover .lift { transform: scale(1.5); }
-.close { flex-shrink: 0; width: 32px; height: 32px; margin-right: -8px; border: 0; border-radius: 8px; background: none; color: var(--second); font: 14px var(--font); cursor: pointer; }
-.close:hover { background: var(--line); color: var(--text); }
-.close:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 @keyframes slide { from { transform: translateX(100%); } }
-.close {
-  --text: #ececf1;
-  --second: #a4a5b2;
-  --muted: #74757f;
-  --line: #ececf114;
-  --field: #ececf10a;
-}
 @media (max-height: 780px) {
   .caption { min-height: 250px; padding-bottom: 44px; }
   #name { font-size: 42px; }
@@ -165,9 +142,11 @@ main:has(#name:placeholder-shown) .hints { opacity: 0; visibility: hidden; }
 #heart { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none; display: none; }
 #heart.shown { display: block; }
 #heart { overflow: visible; }
+/* Smaller on a phone, where the two figures are stacked close around it. */
+@media (max-width: 600px) { #heart { width: 24px; height: 24px; } }
 #heart path { transform-box: fill-box; transform-origin: center; animation: ignite 0.9s 0.45s both; }
 #name.pair { text-transform: none; }
-.brand { font-family: 'Space Mono', ui-monospace, monospace; font-size: 14px; font-weight: 400; letter-spacing: 0.08em; text-transform: uppercase; cursor: default; padding: 8px 0; }
+.brand { font-family: 'Space Mono', ui-monospace, monospace; font-size: 14px; font-weight: 400; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; padding: 8px 0; text-decoration: none; }
 .brand .word { display: inline-block; white-space: nowrap; }
 .brand i { display: inline-block; font-style: normal; }
 .brand[data-effect='light-up'] i { animation: light-up 0.7s ease-out calc(var(--i) * 55ms) both; }
@@ -208,7 +187,7 @@ body.pale .star .dust { fill: #242a40; }
 body.pale .star .flash, body.pale .star .ripple { stroke: #242a40; }
 body.pale #heart path, body.pale #heart .dust { fill: #242a40; }
 body.pale #heart .flash { stroke: #242a40; }
-body.pale #about, body.pale #about .close {
+body.pale #about {
   --text: #242a40;
   --second: #545870;
   --muted: #74778a;

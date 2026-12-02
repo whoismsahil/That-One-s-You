@@ -1,16 +1,34 @@
 /*
  * One floating language for every page: a quiet canvas, and a few small panels that
- * sit above it. Gold marks the one main action and whatever is selected.
+ * sit above it. The accent (white, or black on beige) marks the main action and whatever is chosen.
  */
+/* Small labels and figures are set in the mono face the logo uses. */
 :root {
+  /*
+   * Corner radii: 12px for a container that sits on the page, 8px for everything inside
+   * one (tiles, buttons, pickers). Only the tiniest details, like a checkbox, go smaller.
+   */
+  --r-panel: 12px;
+  --r-tile: 8px;
+  --r-tiny: 4px;
+  /* The one way a choice is shown as chosen: a 2px ring, 2px clear of the thing. */
+  --ring: 2px solid var(--accent);
+  --ring-gap: 2px;
+  --mono: 'Space Mono', ui-monospace, monospace;
   --surface: #15161ef2;
   --edge-soft: #ececf114;
   --raise: #ececf10f;
   --float: 0 12px 32px #0007;
-  --accent: #e8c987;
-  --on-accent: #1b160b;
+  --accent: #f4f4f7;
+  --on-accent: #101117;
   --strong: #ececf1;
   --soft: #a4a5b2;
+  --glass: #ffffff0d;
+  --glass-hover: #ffffff1a;
+  --glass-edge: #ffffff14;
+  --glass-shine: 0 6px 20px #00000033;
+  --glass-bar: #1c1d24a6;
+  --glass-bar-edge: #ffffff1f;
 }
 body.pale {
   --surface: #fffaf0f2;
@@ -21,41 +39,90 @@ body.pale {
   --on-accent: #fffaf0;
   --strong: #242a40;
   --soft: #545870;
+  --glass: #fffaf04d;
+  --glass-hover: #fffaf08c;
+  --glass-edge: #242a4012;
+  --glass-shine: 0 6px 20px #4a3b1a14;
+  --glass-bar: #fffaf0b3;
+  --glass-bar-edge: #242a4020;
 }
 
 /* Shared panel */
-#backdrop, #info, #options .format-bar, #options .sky-rail, #options .inspector, #options .dock {
+#backdrop, #options .format-bar, #options .sky-rail, #options .inspector, #options .dock {
   border: 1px solid var(--edge-soft);
-  border-radius: 14px;
+  border-radius: var(--r-panel);
   background: var(--surface);
   box-shadow: var(--float);
 }
 /* The way home looks and sits the same on every page: quiet mono text, top left. */
 .home-link { padding: 8px; border: 0; background: none; color: var(--soft); font: 11px/16px 'Space Mono', ui-monospace, monospace; letter-spacing: 0.14em; text-transform: uppercase; white-space: nowrap; cursor: pointer; }
 .home-link:hover { color: var(--strong); }
+/* On phones the way home is stacked one word to a line, like the logo. */
+@media (max-width: 600px) {
+  .home-link { width: min-content; padding: 8px; line-height: 1.35; text-align: left; white-space: normal; }
+}
 
-/* Home */
-#keep { display: flex; transition: opacity 0.4s, visibility 0.4s; }
-#keep:not(.shown) { opacity: 0; visibility: hidden; }
-#share { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 18px; border: 0; border-radius: 10px; background: var(--accent); color: var(--on-accent); font: 600 13px var(--font); cursor: pointer; }
-#share:hover { filter: brightness(1.08); }
-/* Black has nowhere brighter to go, so it softens instead. */
-body.pale #share:hover { filter: none; background: #35333a; }
-#backdrop { position: fixed; right: 76px; bottom: 12px; display: flex; align-items: center; gap: 4px; height: 52px; margin: 0; padding: 0 8px; }
-#backdrop label { position: relative; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; cursor: pointer; }
+/*
+ * Home: one column down the top right. Share, then the three skies, then About.
+ * It is the same everywhere; on phones the boxes drop away and only the icons remain.
+ */
+.rail { position: fixed; z-index: 5; top: 16px; right: 16px; display: flex; flex-direction: column; align-items: stretch; --rail-gap: 8px; width: 48px; }
+/* The gaps belong to the items, so that Share can give up its gap along with its height. */
+.rail > * { margin-bottom: var(--rail-gap); }
+.rail > :last-child { margin-bottom: 0; }
+/* With no name typed there is nothing to share, so Share takes no room: the skies sit at the very top. */
+#keep { display: flex; max-height: 44px; transition: max-height 0.4s cubic-bezier(0.32, 0.72, 0, 1), margin 0.4s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.3s, visibility 0.4s; }
+#keep:not(.shown) { max-height: 0; margin-bottom: 0; opacity: 0; visibility: hidden; pointer-events: none; }
+/* Share and the skies share one frosted look: quiet glass, never a bright block. About is just its icon. */
+#share, #backdrop {
+  border: 1px solid var(--glass-edge);
+  background: var(--glass);
+  box-shadow: var(--glass-shine);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  backdrop-filter: blur(14px) saturate(150%);
+}
+#share { display: grid; place-items: center; width: 100%; height: 44px; padding: 0; border-radius: var(--r-panel); color: var(--strong); cursor: pointer; transition: background 0.2s; }
+#share svg { width: 20px; height: 20px; }
+#share:hover { background: var(--glass-hover); }
+#backdrop { display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 0; padding: 6px; }
+#backdrop label { position: relative; display: grid; place-items: center; width: 34px; height: 34px; border-radius: var(--r-tile); cursor: pointer; }
 #backdrop label:hover { background: var(--raise); }
-#backdrop label:has(input:checked) { background: var(--raise); box-shadow: inset 0 0 0 1.5px var(--accent); }
+#backdrop label:has(input:checked) { outline: var(--ring); outline-offset: var(--ring-gap); }
 #backdrop input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
 #backdrop span { width: 20px; height: 20px; border: 1px solid #8a8c9980; border-radius: 50%; pointer-events: none; }
 #backdrop .milky { background: linear-gradient(135deg, #1b1e2c 20%, #c9bdac 50%, #1b1e2c 80%); }
 #backdrop input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 3px; }
-#info { display: grid; place-items: center; padding: 0; position: fixed; right: 12px; bottom: 12px; width: 52px; height: 52px; color: var(--strong); font: 500 18px var(--font); cursor: pointer; }
-#info:hover { border-color: var(--soft); }
+#info { display: grid; place-items: center; width: 100%; height: 44px; padding: 0; border: 0; background: none; color: var(--strong); cursor: pointer; transition: color 0.2s; }
+#info:hover { color: var(--accent); }
 :is(#share, #info, .home-link):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-@media (max-height: 700px), (max-width: 360px) {
-  #backdrop, #info { position: absolute; }
-}
 
 /* The wordmark is stacked, one word to a line, with Share level with its first line. */
 main > header { align-items: flex-start; }
 .brand .word { display: block; line-height: 1.35; }
+/* The logo is a link home: it reloads the page afresh, with no name in the address. */
+.brand { color: var(--ink); text-decoration: none; cursor: pointer; }
+.brand:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: var(--r-tiny); }
+
+/* Phones: the same glass, in smaller pieces; the skies sit in one frosted strip of squares. */
+@media (max-width: 600px) {
+  .rail { top: 12px; right: 8px; align-items: center; --rail-gap: 8px; }
+  #share { width: 44px; }
+  #info { width: 44px; }
+  #backdrop { width: 44px; padding: 6px 0; gap: 6px; }
+  #backdrop label { width: 32px; height: 32px; }
+  /* The keyboard hints are for a physical keyboard, and would sit on the legend. */
+  .hints { display: none; }
+}
+
+/*
+ * The name stays where it is, whatever the legend's length. The caption has a fixed
+ * height and the legend hangs below the name, so a longer one reaches downward
+ * instead of pushing the name up. Sized for five lines of legend.
+ */
+.caption { min-height: 0; height: 270px; padding-bottom: 28px; }
+@media (max-height: 780px) {
+  .caption { height: 232px; padding-bottom: 28px; }
+}
+@media (max-width: 600px) {
+  .caption { height: 258px; padding-bottom: 28px; }
+}

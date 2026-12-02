@@ -188,6 +188,8 @@ const SLOT = { w: 340, h: 280 }
 /** How far a figure may be stretched one way to fill its space. */
 const STRETCH = 1.5
 const GAP = 150
+/** Stacked figures leave the heart a little more room, so it never touches a star. */
+const GAP_STACKED = 210
 
 /**
  * Fits a figure to its slot and centres it there. A tall figure is turned on its side
@@ -214,7 +216,7 @@ function settle(figure: Star[], at: Point, side: string): Star[] {
 function together([first, second]: [string, string], stacked: boolean): Constellation {
   const a = single(first)
   const b = single(second)
-  const reach = stacked ? { x: 0, y: (GAP + SLOT.h) / 2 } : { x: (GAP + SLOT.w) / 2, y: 0 }
+  const reach = stacked ? { x: 0, y: (GAP_STACKED + SLOT.h) / 2 } : { x: (GAP + SLOT.w) / 2, y: 0 }
   const offset = a.stars.length
   return {
     stars: [...settle(a.stars, { x: -reach.x, y: -reach.y }, 'a'), ...settle(b.stars, reach, 'b')],

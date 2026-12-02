@@ -51,6 +51,18 @@ export function createStudio() {
   ownTile.append(own, remove)
   $('themes').append(ownTile)
 
+  // On a narrow screen the sky tiles sit in a row that scrolls; fade whichever end has more.
+  const strip = $('themes')
+  function markEdges() {
+    const room = strip.scrollWidth - strip.clientWidth
+    const more = []
+    if (strip.scrollLeft > 4) more.push('before')
+    if (room - strip.scrollLeft > 4) more.push('after')
+    strip.dataset.more = more.join(' ')
+  }
+  strip.addEventListener('scroll', markEdges, { passive: true })
+  new ResizeObserver(markEdges).observe(strip)
+
   let painted = false
   function paintThumbnails() {
     if (painted) return
@@ -150,6 +162,13 @@ export function createStudio() {
     frame = requestAnimationFrame(() => {
       const current = design()
       form.dataset.photo = String(Boolean(current.photo))
+      // A change of format eases in; the first draw, and ordinary edits, do not.
+      if (form.dataset.format && form.dataset.format !== current.format) {
+        dialog.classList.remove('swapping')
+        void dialog.offsetWidth
+        dialog.classList.add('swapping')
+        setTimeout(() => dialog.classList.remove('swapping'), 500)
+      }
       form.dataset.format = current.format
       action.textContent = current.format === 'postcard' ? 'Download both sides' : 'Download PNG'
       // The sky tiles have no visible names, so the chosen one is named here.
@@ -209,6 +228,34 @@ export function createStudio() {
     flip.style.top = `${card.top - stage.top - flip.offsetHeight - 8}px`
   }
   new ResizeObserver(placeFlip).observe(canvas)
+
+  /**
+   * The card can move without changing size (a layout shift, a rotated phone), which no
+   * resize observer reports. While the page is open, notice that and put the rotate
+   * button and the writing fields back where they belong.
+   */
+  let watching = false
+  function followCard() {
+    if (watching) return
+    watching = true
+    let last = ''
+    const tick = () => {
+      if (!dialog.open) {
+        watching = false
+        return
+      }
+      const box = canvas.getBoundingClientRect()
+      const stage = canvas.parentElement!.getBoundingClientRect()
+      const where = [box.left - stage.left, box.top - stage.top, box.width, box.height].map((n) => n.toFixed(1)).join('|')
+      if (where !== last) {
+        last = where
+        placeFlip()
+        card.place()
+      }
+      requestAnimationFrame(tick)
+    }
+    requestAnimationFrame(tick)
+  }
 
   form.addEventListener('input', redraw)
   form.addEventListener('submit', (event) => event.preventDefault())
@@ -275,5 +322,6 @@ export function createStudio() {
     show()
     dialog.focus({ preventScroll: true })
     redraw()
+    followCard()
   }
 }

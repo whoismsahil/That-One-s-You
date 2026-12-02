@@ -22,6 +22,8 @@ import { lookup, pageTitle } from './wiktionary.ts'
 import { startWordmark } from './wordmark.ts'
 
 const NS = 'http://www.w3.org/2000/svg'
+/** On a phone, a pair of names is stacked (first above, second below) instead of side by side. */
+const phone = matchMedia('(max-width: 600px)')
 const byId = <T extends Element>(id: string) => document.getElementById(id) as unknown as T
 const sky = byId<SVGSVGElement>('sky')
 const space = byId<HTMLCanvasElement>('space')
@@ -136,7 +138,7 @@ function sync(layer: SVGGElement, keys: string[], create: (index: number) => SVG
 }
 
 function draw() {
-  const { stars, edges, heart } = constellation(input.value)
+  const { stars, edges, heart } = constellation(input.value, phone.matches)
 
   // Keep stars that have not changed: moving a node would replay its formation.
   sync(starLayer, stars.map((star) => star.key), (i) => starNode(stars[i]))
@@ -194,7 +196,8 @@ function fit(stars: Star[], heart?: { x: number; y: number }) {
   if (heart) {
     // The heart sits in the middle of the screen (nudged up only if the words would cover it).
     // Scale by the farther side so both figures fit around it without being cut off.
-    const centre = Math.min(innerHeight / 2, box.bottom - 40)
+    // On a phone the pair is stacked, so the heart sits in the middle of the sky itself.
+    const centre = phone.matches ? box.top + box.height / 2 : Math.min(innerHeight / 2, box.bottom - 40)
     mark.style.top = `${centre}px`
     const cx = innerWidth / 2 - box.left
     const cy = centre - box.top
@@ -289,6 +292,8 @@ function fitName() {
   input.style.fontSize = `${Math.max(18, Math.floor((size * input.clientWidth) / input.scrollWidth) - 1)}px`
 }
 addEventListener('resize', fitName)
+// Turning a phone, or crossing the breakpoint, lays a pair out the other way.
+phone.addEventListener('change', draw)
 // Letter widths change when the web font arrives.
 document.fonts.ready.then(fitName)
 
@@ -339,7 +344,7 @@ input.addEventListener('keydown', (event) => {
 })
 
 new ResizeObserver(() => {
-  const { stars, heart } = constellation(input.value)
+  const { stars, heart } = constellation(input.value, phone.matches)
   fit(stars, heart)
 }).observe(sky)
 

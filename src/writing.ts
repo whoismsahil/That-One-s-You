@@ -90,6 +90,8 @@ export function createWriting(layer: HTMLElement, canvas: HTMLCanvasElement, for
   new ResizeObserver(place).observe(canvas)
 
   return {
+    /** Lays the fields over the card again; called whenever the card may have moved. */
+    place,
     /** Shows the fields on the back, filled with what has been written. */
     sync(visible: boolean, ink: string) {
       layer.hidden = !visible
