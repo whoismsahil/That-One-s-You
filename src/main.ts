@@ -376,6 +376,10 @@ startWordmark(document.querySelector<HTMLElement>('.brand')!)
 const openStudio = createStudio()
 byId<HTMLButtonElement>('share').addEventListener('click', () => openStudio(input.value.trim(), 'postcard'))
 
-input.value = cleanName(new URLSearchParams(location.search).get('name') ?? '', input.maxLength)
+// Opening a shared link shows that name. Reloading the page starts afresh instead:
+// the name is dropped from the address as well as from the field.
+const reloaded = (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)?.type === 'reload'
+if (reloaded && location.search) history.replaceState(null, '', location.pathname)
+input.value = reloaded ? '' : cleanName(new URLSearchParams(location.search).get('name') ?? '', input.maxLength)
 // A shared sky starts forming as the opening screen parts, so it is not missed.
 runLoader(document.getElementById('loader')).then(update)
