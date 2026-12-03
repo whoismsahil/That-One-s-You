@@ -5,7 +5,8 @@ import { pick, type Random } from './random.ts'
 /** One Latin letter or digit. Single characters in other scripts can be whole names. */
 export const isSolo = (name: string) => /^[a-z0-9]$/i.test(name.replace(/[^\p{L}\p{M}\p{N}]/gu, ''))
 
-const TITLES = ['Just a Letter', 'One Brave Letter', 'A Letter on Its Own', 'Opening Letter', 'Only the First Letter']
+// The character is part of the title, so no two letters or numbers share one.
+const OPENERS = ['Just the', 'One Brave', 'Lonesome', 'Opening', 'Early-Bird']
 
 const STORIES = [
   '{L} is just {a} {kind}, so four companion stars came over to keep it company until the rest arrives.',
@@ -18,9 +19,9 @@ const STORIES = [
 export function solo(name: string, rng: Random): Legend {
   const character = name.replace(/[^\p{L}\p{M}\p{N}]/gu, '').toLocaleUpperCase()
   const kind = /\d/.test(character) ? 'number' : 'letter'
-  const title = pick(rng, TITLES)
+  const opener = pick(rng, OPENERS)
   return {
-    epithet: `the ${kind === 'number' ? title.replace(/Letter/g, 'Number') : title}`,
+    epithet: `the ${opener} ${kind === 'number' ? 'Number' : 'Letter'} ${character}`,
     legend: pick(rng, STORIES).replaceAll('{L}', character).replaceAll('{kind}', kind).replaceAll('{a}', 'a'),
   }
 }

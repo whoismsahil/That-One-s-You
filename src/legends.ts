@@ -3,13 +3,13 @@
  * belong to that meaning; otherwise it is about anything in the sky. Either way it is
  * assembled from loose parts, so two names rarely hear the same thing.
  */
-import { ACTS, AFTERMATHS, RANKS, ROLES, THINGS_OF_THE_SKY } from './quirks.ts'
+import { ACTS, AFTERMATHS, THINGS_OF_THE_SKY, title } from './quirks.ts'
 import { pick, type Random } from './random.ts'
 
 interface Theme {
   /** Words in a meaning that point to this theme. */
   words: RegExp
-  /** First half of a title, saying which meaning it grew from. */
+  /** First word of a title, saying which meaning it grew from. */
   marks: string[]
   /** Objects that belong to the meaning. */
   things: string[]
@@ -140,10 +140,10 @@ export interface Legend {
 export function themed(name: string, meaning: string, rng: Random): Legend | null {
   const match = THEMES.find((t) => t.words.test(meaning))
   if (!match) return null
-  return { epithet: `the ${pick(rng, match.marks)} ${pick(rng, ROLES)}`, legend: tell(name, match.things, rng) }
+  return { epithet: title(rng, match.marks), legend: tell(name, match.things, rng) }
 }
 
 /** For names whose meaning is unknown or fits no theme. */
 export function invented(name: string, rng: Random): Legend {
-  return { epithet: `the ${pick(rng, RANKS)} ${pick(rng, ROLES)}`, legend: tell(name, THINGS_OF_THE_SKY, rng) }
+  return { epithet: title(rng), legend: tell(name, THINGS_OF_THE_SKY, rng) }
 }

@@ -2,7 +2,7 @@ import { couple } from './couple.ts'
 import { invented, themed } from './legends.ts'
 import { NAMES } from './names.ts'
 import { flavourOf, playful } from './playful.ts'
-import { AFTERMATHS } from './quirks.ts'
+import { AFTERMATHS, JOBS, SUBJECTS } from './quirks.ts'
 import { pick, seeded } from './random.ts'
 import { letters } from './sky.ts'
 import { isSolo, solo } from './solo.ts'
@@ -29,9 +29,11 @@ export function displayName(name: string): string {
     .join(' ')
 }
 
-const PAIR_TITLES = [
-  'Two Skies, One Heart', 'Matching Orbit', 'Written in Pairs', 'Closest Neighbours', 'Double Constellation',
-  'Shared Custody of the Moon', 'Same Patch of Sky', 'Partners in Starlight', 'The Long Orbit', 'Tea for Two Planets',
+// A couple's title is built like a single name's: "Joint Moon Keepers".
+const PAIR_OPENERS = [
+  'Joint', 'Matching', 'Paired', 'Twin', 'Double', 'Shared', 'Two-Seat', 'Side-by-Side', 'Inseparable',
+  'Hand-in-Hand', 'Married-Up', 'Partnered', 'Mutual', 'Cosy', 'Smitten', 'Blushing', 'Doting', 'Lovestruck',
+  'Moonstruck', 'Devoted', 'Giggling', 'Snuggled', 'Dreamy', 'Starry-Eyed',
 ]
 
 const PAIR_OPENINGS = [
@@ -96,7 +98,7 @@ function write(name: string): Myth {
     const story = `${pick(rng, PAIR_OPENINGS)} ${pick(rng, PAIR_ENDINGS)}`
     return {
       name: `${a} loves ${b}`,
-      epithet: pick(rng, PAIR_TITLES),
+      epithet: `${pick(rng, PAIR_OPENERS)} ${pick(rng, SUBJECTS)} ${pick(rng, JOBS)}s`,
       language: '',
       meaning: '',
       story: story.replaceAll('{a}', a).replaceAll('{b}', b),

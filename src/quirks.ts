@@ -3,6 +3,7 @@
  * number of different legends is the product of the pool sizes, not their sum.
  * Keep every phrase short: a whole legend has to fit on a postcard.
  */
+import { pick, type Random } from './random.ts'
 
 /** Things anyone might do with anything. Written so that "{x}" can be any object. */
 export const ACTS = [
@@ -100,16 +101,39 @@ export const AFTERMATHS = [
   'Supper went cold, and it was worth it.',
 ]
 
+/*
+ * Titles are three words, each picked on its own ("Deputy Moon Wrangler"), so there are
+ * far more titles than people likely to compare them. Keep each word short: the whole
+ * title has to fit under a name on a postcard.
+ */
 export const RANKS = [
-  'Chief', 'Grand', 'Self-Appointed', 'Honorary', 'Professional', 'Undefeated', 'Part-Time', 'Royal', 'Acting',
-  'Legendary', 'Suspiciously Calm', 'Freelance', 'Certified', 'Reluctant', 'Senior', 'Unofficial', 'Deputy',
-  'Overqualified', 'Retired', 'Apprentice', 'Midnight', 'Accidental', 'Highly Rated', 'Seasonal',
+  'Chief', 'Grand', 'Honorary', 'Professional', 'Undefeated', 'Part-Time', 'Royal', 'Acting', 'Legendary',
+  'Freelance', 'Certified', 'Reluctant', 'Senior', 'Unofficial', 'Deputy', 'Overqualified', 'Retired',
+  'Apprentice', 'Accidental', 'Seasonal', 'Assistant', 'Head', 'Junior', 'Supreme', 'Secret', 'Official',
+  'Interim', 'Veteran', 'Rookie', 'Weekend', 'Travelling', 'Resident', 'Founding', 'Self-Taught', 'Beloved',
+  'Notorious', 'Humble', 'Fearless', 'Sleepy', 'Cheerful', 'Tireless', 'Curious', 'Ceremonial', 'Emergency',
+  'Night-Shift', 'Award-Winning', 'Long-Serving', 'Fully Booked',
 ]
 
-export const ROLES = [
-  'Snack Officer', 'Daydreamer', 'Nap Champion', 'Plot Twist', 'Mystery Guest', 'Moon Botherer', 'Comet Wrangler',
-  'Sock Finder', 'Biscuit Inspector', 'Giggle Merchant', 'Star Collector', 'Chaos Gardener', 'Puddle Jumper',
-  'Pillow Strategist', 'Crumb Detective', 'Main Character', 'Lantern Keeper', 'Cloud Shepherd', 'Teapot Admiral',
-  'Kite Whisperer', 'Blanket Architect', 'Spoon Diplomat', 'Wish Accountant', 'Echo Hunter', 'Pebble Painter',
-  'Dream Tailor', 'Map Doodler', 'Button Collector', 'Umbrella Tamer', 'Midnight Baker', 'Wonder Plumber',
+export const SUBJECTS = [
+  'Moon', 'Comet', 'Sock', 'Biscuit', 'Star', 'Puddle', 'Pillow', 'Crumb', 'Lantern', 'Cloud', 'Teapot', 'Kite',
+  'Blanket', 'Spoon', 'Wish', 'Echo', 'Pebble', 'Dream', 'Map', 'Button', 'Umbrella', 'Wonder', 'Giggle',
+  'Snack', 'Nap', 'Meteor', 'Nebula', 'Orbit', 'Planet', 'Rainbow', 'Marble', 'Acorn', 'Waffle', 'Noodle',
+  'Pancake', 'Muffin', 'Mango', 'Pickle', 'Feather', 'Ribbon', 'Candle', 'Bubble', 'Snowflake', 'Thimble',
+  'Mitten', 'Slipper', 'Compass', 'Ladder', 'Postcard', 'Whistle', 'Jellybean', 'Mushroom', 'Seashell',
+  'Raindrop', 'Firefly', 'Sunbeam', 'Doodle', 'Hiccup', 'Yawn', 'Sparkle',
 ]
+
+export const JOBS = [
+  'Officer', 'Champion', 'Botherer', 'Wrangler', 'Finder', 'Inspector', 'Merchant', 'Collector', 'Gardener',
+  'Jumper', 'Strategist', 'Detective', 'Keeper', 'Shepherd', 'Admiral', 'Whisperer', 'Architect', 'Diplomat',
+  'Accountant', 'Hunter', 'Painter', 'Tailor', 'Doodler', 'Tamer', 'Baker', 'Plumber', 'Juggler', 'Curator',
+  'Librarian', 'Navigator', 'Ambassador', 'Mechanic', 'Conductor', 'Taster', 'Counter', 'Polisher', 'Herder',
+  'Poet', 'Scout', 'Wizard', 'Captain', 'Engineer', 'Critic', 'Historian', 'Smuggler', 'Negotiator',
+  'Enthusiast', 'Supervisor',
+]
+
+/** A title that opens with one of the given words, or with a rank. */
+export function title(rng: Random, openers: string[] = RANKS): string {
+  return `the ${pick(rng, openers)} ${pick(rng, SUBJECTS)} ${pick(rng, JOBS)}`
+}

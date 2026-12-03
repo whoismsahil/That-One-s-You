@@ -15,7 +15,7 @@ anika|Sanskrit|a name of the goddess Durga; also read as grace|the Graceful|It c
 anjali|Sanskrit|an offering made with joined palms|the Open Hands|Two cupped hands of light, offering the dark something it had not asked for and badly needed.
 arjun|Sanskrit|bright, white; the archer hero of the Mahabharata|the Steady Archer|One arrow of light was loosed so true that it has not yet needed to land.
 arya|Sanskrit|noble|the Noble Heart|Offered the highest seat in the sky, this star gave it away and was brighter for it.
-ayesha|Arabic|alive, full of life|the Ever Awake|While other stars dozed, this one stayed bright, far too interested in everything to sleep.
+ayesha|Arabic|alive, full of life|the Wide Awake|While other stars dozed, this one stayed bright, far too interested in everything to sleep.
 deepak|Sanskrit|lamp|the Lamp Bearer|On the darkest night of the year, one small lamp refused to go out and was carried upstairs.
 deepika|Sanskrit|little lamp|the Little Lamp|A small flame set in the window of the sky, so that nobody walks home in the dark.
 divya|Sanskrit|divine, heavenly|the Heaven Sent|The sky did not so much receive this light as recognise it.
@@ -53,7 +53,7 @@ noor|Arabic|light|the First Light|Before there were lamps, there was this, and l
 omar|Arabic|long-lived, flourishing|the Long Shining|It has outlasted every prediction about when it might fade.
 zara|Arabic|often read as blossom or radiance|the Night Blossom|It opens once the sun has gone, with no interest in being seen by day.
 adam|Hebrew|human; linked to the word for earth|the Earth Born|Made of ordinary ground, it was surprised more than anyone to be lifted so high.
-anna|Hebrew|grace|the Graceful|It forgives the clouds every time they cover it.
+anna|Hebrew|grace|the Forgiving|It forgives the clouds every time they cover it.
 benjamin|Hebrew|son of the right hand|the Right Hand|Whenever the sky needs help carrying something, this is who it asks.
 daniel|Hebrew|God is my judge|the Unshaken|It sat calmly among the fiercest stars until they became friends.
 david|Hebrew|beloved|the Beloved Singer|With a small harp and a smaller sling, it found that size was rarely the point.
@@ -67,7 +67,7 @@ michael|Hebrew|who is like God?|the Watchful Guard|It asks the question with suc
 sarah|Hebrew|princess|the Patient Princess|It laughed when told it would shine one day, and then it did.
 noah|Hebrew|rest, comfort|the Safe Harbour|It stayed lit through forty nights of cloud so that others had somewhere to look.
 alexander|Greek|defender of people|the Defender|It stands between the small stars and the dark, and takes the job seriously.
-alex|Greek|short for Alexander, defender of people|the Defender|It stands between the small stars and the dark, and takes the job seriously.
+alex|Greek|short for Alexander, defender of people|the Little Defender|It stands between the small stars and the dark, and takes the job seriously.
 andrew|Greek|manly, brave|the Brave|It went first into the unlit part of the sky to see that it was safe.
 chloe|Greek|young green shoot|the New Shoot|Even in the oldest part of the sky, this light looks freshly grown.
 george|Greek|farmer, earth worker|the Sky Farmer|It ploughs the dark in neat rows and waits for stars to come up.
@@ -75,21 +75,21 @@ helen|Greek|often read as torch or bright one|the Bright Torch|A whole fleet onc
 nicholas|Greek|victory of the people|the Secret Giver|Small bright gifts turn up around it, and it denies everything.
 peter|Greek|rock, stone|the Steadfast Rock|The other constellations drift; this one can be built upon.
 sophia|Greek|wisdom|the Wise|It knows how much it does not know, which is why the others ask it.
-sofia|Greek|wisdom|the Wise|It knows how much it does not know, which is why the others ask it.
+sofia|Greek|wisdom|the Quietly Wise|It knows how much it does not know, which is why the others ask it.
 theodore|Greek|gift of God|the Given Light|Nobody ordered this star, and nobody would send it back.
 zoe|Greek|life|the Spark of Life|Where it shines, quiet corners of the sky begin to stir.
 claire|Latin|clear, bright|the Clear One|It shines without any haze, and expects the same honesty in return.
 lucy|Latin|light|the Light Bringer|It turns up on the longest nights, when it is most needed.
 lucas|Greek and Latin|man from Lucania; often linked with light|the Dawn Walker|It walks the edge of night where the light begins.
 olivia|Latin|olive tree|the Olive Branch|Two quarrelling constellations made peace beneath it and have pretended it was their idea.
-grace|English|grace|the Graceful|It makes a difficult crossing look like a stroll.
+grace|English|grace|the Easy Grace|It makes a difficult crossing look like a stroll.
 victoria|Latin|victory|the Victorious|It won its place by outlasting, not by fighting.
 maria|Latin form of Hebrew Miriam|of debated meaning; long linked with the sea|the Star of the Sea|Sailors have given it that name for centuries, and it answers.
 william|Germanic|will and helmet: resolute protector|the Resolute|Once it decides to shine over someone, there is no arguing with it.
 charlotte|French, from Germanic|free person|the Free Spirit|It was offered a fixed place and asked if it could wander a little.
 henry|Germanic|ruler of the home|the Hearth Keeper|It keeps the one window in the sky that is always warm.
 louis|Germanic|famous in battle|the Renowned|Its fame arrived long ago; it would now prefer a quiet evening.
-liam|Irish, short for William|resolute protector|the Resolute|Once it decides to shine over someone, there is no arguing with it.
+liam|Irish, short for William|resolute protector|the Steadfast|Once it decides to shine over someone, there is no arguing with it.
 ryan|Irish|little king|the Little King|Its kingdom is three stars wide, and very well run.
 aiden|Irish|little fire|the Little Fire|Small enough to cup in two hands and impossible to put out.
 leo|Latin|lion|the Gentle Lion|It could roar across the whole sky and mostly chooses to nap in it.

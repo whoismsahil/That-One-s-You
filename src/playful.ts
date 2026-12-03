@@ -3,7 +3,7 @@
  * Teasing stays affectionate: a rare real name can land here too.
  */
 import { invented, type Legend } from './legends.ts'
-import { AFTERMATHS } from './quirks.ts'
+import { AFTERMATHS, title } from './quirks.ts'
 import { pick, type Random } from './random.ts'
 
 export type Flavour = 'rhyme' | 'numbers' | 'stretched' | 'echo' | 'mash'
@@ -22,14 +22,15 @@ export function flavourOf(name: string): Flavour | null {
 }
 
 interface Voice {
-  titles: string[]
+  /** First word of a title, hinting at what gave the name away. */
+  openers: string[]
   deeds: string[]
 }
 
 /** Names made for fun are teased about what gives them away. */
 const VOICES: Record<Flavour, Voice> = {
   rhyme: {
-    titles: ['Accidental Poet', 'Walking Jingle', 'Rhyme That Got Away', 'Two-Beat Wonder', 'Poet by Mistake', 'Jingle Laureate'],
+    openers: ['Rhyme-Time', 'Jingle', 'Two-Beat', 'Poet Laureate', 'Sing-Song', 'Catchy'],
     deeds: [
       '{n} could not be said just once, so the sky said it all night and annoyed several planets.',
       '{n} introduced themselves to a comet, who is still humming it three hundred years later.',
@@ -40,7 +41,7 @@ const VOICES: Record<Flavour, Voice> = {
     ],
   },
   numbers: {
-    titles: ['Username Already Taken', 'Final Boss of the Night', 'Keeper of the Password', 'Player One of the Heavens', 'Admin of the Cosmos', 'Beta Tester of Stars'],
+    openers: ['Username', 'Password', 'Player One', 'Level-Up', 'Admin', 'Beta'],
     deeds: [
       '{n} tried to register a star and was told that name was taken, so took the whole constellation.',
       'Astronomers asked {n} for a stronger password. {n} added three stars and a special character.',
@@ -51,7 +52,7 @@ const VOICES: Record<Flavour, Voice> = {
     ],
   },
   stretched: {
-    titles: ['Loooong Echo', 'Extra Letter Enthusiast', 'One Who Holds the Note', 'Dramatic Entrance', 'Marathon Vowel', 'Slow-Motion Hello'],
+    openers: ['Loooong', 'Extra-Long', 'Slow-Motion', 'Dramatic', 'Stretchy', 'Marathon'],
     deeds: [
       '{n} was called across such a wide valley that the letters never stopped arriving.',
       '{n} believes anything worth saying is worth saying for much longer.',
@@ -62,7 +63,7 @@ const VOICES: Record<Flavour, Voice> = {
     ],
   },
   echo: {
-    titles: ['Double Trouble', 'Encore Star', 'Twice-Said Wonder', 'Echo With Opinions', 'Rerun Royalty', 'Pair of One'],
+    openers: ['Double', 'Encore', 'Twice-Said', 'Rerun', 'Repeat', 'Echoing'],
     deeds: [
       '{n} was so good the first time that the universe immediately asked for it again.',
       '{n} does everything twice, including sneezing, which has caused two meteor showers.',
@@ -73,7 +74,7 @@ const VOICES: Record<Flavour, Voice> = {
     ],
   },
   mash: {
-    titles: ['Cat on the Keyboard', 'Unpronounceable Marvel', 'Vowel Saver', 'Secret Code of the Sky', 'Typo of Destiny', 'Consonant Collector'],
+    openers: ['Keyboard', 'Typo', 'Consonant', 'Unsayable', 'Vowel-Free', 'Secret-Code'],
     deeds: [
       '{n} was written by a very small cat walking across the heavens, and nobody dares correct it.',
       '{n} is saving all the vowels for a special occasion.',
@@ -91,7 +92,7 @@ export function playful(name: string, rng: Random): Legend {
   if (!flavour) return invented(name, rng)
   const voice = VOICES[flavour]
   return {
-    epithet: `the ${pick(rng, voice.titles)}`,
+    epithet: title(rng, voice.openers),
     legend: `${pick(rng, voice.deeds).replaceAll('{n}', name)} ${pick(rng, AFTERMATHS)}`,
   }
 }

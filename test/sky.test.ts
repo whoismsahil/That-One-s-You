@@ -109,12 +109,16 @@ test('known names carry their history; unknown ones claim none', () => {
   for (const [name, record] of NAMES) assert.ok(record.legend && record.epithet.startsWith('the '), name)
 })
 
+test('names on file each have their own tagline', () => {
+  const titles = [...NAMES.values()].map((record) => record.epithet)
+  assert.equal(new Set(titles).size, titles.length)
+})
+
 test('unlisted names rarely share a tagline', () => {
   // Letters only, so none of these reads as a username.
   const sample = Array.from({ length: 300 }, (_, i) => `Zq${(i * 7919).toString(26).replace(/\d/g, (d) => 'qrstuvwxyz'[Number(d)])}`)
   const epithets = new Set(sample.map((n) => myth(n).epithet))
-  console.log('distinct taglines for 300 unlisted names:', epithets.size)
-  assert.ok(epithets.size > 100)
+  assert.ok(epithets.size >= 298, `only ${epithets.size} titles for 300 names`)
   for (const n of sample) assert.doesNotMatch(myth(n).story, /\{n\}|undefined/)
 })
 
@@ -137,7 +141,7 @@ test('names made for fun get playful legends and stay on the device', () => {
   assert.equal(flavourOf('Zxcvb'), 'mash')
   for (const real of ['Priya Sharma', 'Mohammad Sahil', 'Siobhan', 'Anna Maria Lopez', 'Ravi Devi']) assert.equal(flavourOf(real), null, real)
   assert.equal(unknownName('Hilly Billy'), '')
-  assert.match(myth('Hilly Billy').epithet, /Poet|Jingle|Rhyme|Two-Beat/)
+  assert.match(myth('Hilly Billy').epithet, /^(Rhyme-Time|Jingle|Two-Beat|Poet Laureate|Sing-Song|Catchy) /)
   assert.equal(myth('Sahil').epithet, 'Shore Keeper')
 })
 
