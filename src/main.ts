@@ -180,7 +180,9 @@ function draw() {
 /** Centres the figure and scales it to the space available. */
 function fit(stars: Star[], heart?: { x: number; y: number }) {
   const box = sky.getBoundingClientRect()
-  const { width, height } = box
+  const { width } = box
+  // With a keyboard up the sky can be tiny; never let the scale reach zero or turn negative.
+  const height = Math.max(box.height, 90)
   const mark = byId<SVGElement>('heart')
   if (!heart) mark.classList.remove('shown')
   if (!stars.length) return
@@ -247,10 +249,11 @@ const story = byId<HTMLElement>('story')
  */
 function fitLegend() {
   story.removeAttribute('style')
-  const limit = innerHeight - 16
+  const typing = document.body.classList.contains('keyboard')
+  const limit = typing ? parseFloat(document.body.style.getPropertyValue('--seen')) - 6 : innerHeight - 16
   const over = () => story.getBoundingClientRect().bottom > limit
   let size = parseFloat(getComputedStyle(story).fontSize)
-  while (over() && size > 11) {
+  while (over() && size > (typing ? 10 : 11)) {
     size -= 0.5
     story.style.fontSize = `${size}px`
   }
@@ -264,6 +267,40 @@ function fitLegend() {
 }
 addEventListener('resize', fitLegend)
 document.fonts.ready.then(fitLegend)
+
+/**
+ * Phones handle the on-screen keyboard differently: iPhone Safari lays it over the page,
+ * Android shrinks the page. Either way, fit everything (the legend included) into the part
+ * of the screen that can still be seen, so it can be read while typing.
+ */
+const seen = window.visualViewport
+const touch = matchMedia('(pointer: coarse)')
+// The most that has been visible at this width: what the screen offers with no keyboard.
+let tallest = { width: 0, height: 0 }
+function fitKeyboard() {
+  if (!seen) return
+  // Pinch-zooming also shrinks the visible part, so measure in unzoomed pixels.
+  const visible = Math.round(seen.height * seen.scale)
+  if (innerWidth !== tallest.width) tallest = { width: innerWidth, height: 0 }
+  tallest.height = Math.max(tallest.height, visible, document.activeElement === input ? 0 : innerHeight)
+  const up = touch.matches && document.activeElement === input && tallest.height - visible > 120
+  document.body.classList.toggle('keyboard', up)
+  document.body.style.setProperty('--seen', `${visible}px`)
+  // Safari pushes the page upwards to reveal the field; it no longer needs to.
+  if (up) scrollTo(0, 0)
+  // The name is smaller while typing, so measure it and the legend again once restyled.
+  requestAnimationFrame(() => {
+    fitName()
+    fitLegend()
+  })
+}
+seen?.addEventListener('resize', fitKeyboard)
+seen?.addEventListener('scroll', fitKeyboard)
+// Safari may scroll the page to the field after the keyboard has finished opening.
+addEventListener('scroll', fitKeyboard, { passive: true })
+input.addEventListener('focus', () => setTimeout(fitKeyboard, 300))
+input.addEventListener('blur', () => setTimeout(fitKeyboard, 100))
+fitKeyboard()
 
 const chip = byId<HTMLElement>('chip')
 
@@ -394,7 +431,18 @@ byId<HTMLButtonElement>('info').addEventListener('click', () => {
 })
 dressHeart()
 startBackdrop(byId<HTMLElement>('backdrop'))
-startWordmark(document.querySelector<HTMLElement>('.brand')!)
+const brand = document.querySelector<HTMLAnchorElement>('.brand')!
+startWordmark(brand)
+// A tap on the logo empties the sky where it is. Following the link would reload the page
+// behind the opening screen, which on a phone looks like a new tab being opened.
+// Clicks that ask for a new tab (⌘, Ctrl, Shift) are left to the browser.
+brand.addEventListener('click', (event) => {
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+  event.preventDefault()
+  input.value = ''
+  input.blur()
+  input.dispatchEvent(new Event('input'))
+})
 
 const openStudio = createStudio()
 byId<HTMLButtonElement>('share').addEventListener('click', () => openStudio(input.value.trim(), 'postcard'))
@@ -405,5 +453,8 @@ byId<HTMLButtonElement>('share').addEventListener('click', () => openStudio(inpu
 const shared = cleanName(new URLSearchParams(location.search).get('name') ?? '', input.maxLength)
 if (location.search) history.replaceState(null, '', location.pathname)
 input.value = shared
+// Ready to type on a computer. Not on touch screens: iPhone Safari answers a field that
+// focuses itself by zooming the whole page to about double size.
+if (matchMedia('(hover: hover) and (pointer: fine)').matches) input.focus({ preventScroll: true })
 // A shared sky starts forming as the opening screen parts, so it is not missed.
 runLoader(document.getElementById('loader')).then(update)

@@ -255,3 +255,8 @@ body.pale #download:hover { filter: none; background: #35333a; }
 @keyframes settle-in { from { opacity: 0; transform: translateY(6px); } }
 #studio.swapping #preview { animation: swap-in 0.42s cubic-bezier(0.2, 0.7, 0.2, 1); }
 #studio.swapping .inspector { animation: settle-in 0.36s cubic-bezier(0.2, 0.7, 0.2, 1); }
+
+/* Under 16px, iPhone Safari zooms the page when the field is tapped. */
+@media (pointer: coarse) {
+  .hex { font-size: 16px; }
+}

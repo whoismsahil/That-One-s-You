@@ -31,6 +31,8 @@
   --glass-bar-edge: #ffffff1f;
 }
 body.pale {
+  /* Restated here: --ring is resolved where it is declared, so the root's would stay white. */
+  --ring: 2px solid var(--accent);
   --surface: #fffaf0f2;
   --edge-soft: #242a4017;
   --raise: #242a400d;
@@ -133,3 +135,12 @@ main > header { align-items: flex-start; }
 html, body { height: 100%; overflow: hidden; }
 main { height: 100dvh; min-height: 0; grid-template-rows: auto minmax(0, 1fr) auto; }
 #sky { min-height: 0; max-height: none; }
+
+/* An on-screen keyboard is up (see fitKeyboard): everything closes up so the legend still shows. */
+body.keyboard main { height: var(--seen); min-height: 0; }
+body.keyboard .caption { height: auto; padding: 0 20px 6px; }
+body.keyboard #name { font-size: 30px; }
+body.keyboard #epithet { margin: 2px 0 6px; font-size: 11px; }
+body.keyboard #story { font-size: 12px; line-height: 1.45; letter-spacing: 0.02em; }
+/* The logo and buttons stay put; only the header row stops taking height from the sky. */
+body.keyboard main > header { height: 12px; overflow: visible; }

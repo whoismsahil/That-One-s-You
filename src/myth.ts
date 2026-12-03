@@ -2,6 +2,7 @@ import { couple } from './couple.ts'
 import { invented, themed } from './legends.ts'
 import { NAMES } from './names.ts'
 import { flavourOf, playful } from './playful.ts'
+import { AFTERMATHS } from './quirks.ts'
 import { pick, seeded } from './random.ts'
 import { letters } from './sky.ts'
 import { isSolo, solo } from './solo.ts'
@@ -19,14 +20,6 @@ export interface Myth {
   source: 'list' | 'wiktionary' | ''
 }
 
-const AFTERWARDS = [
-  'The old sky-watchers say it was hung there so that the story would not be lost.',
-  'It has kept its place ever since, and the neighbouring stars have grown used to the company.',
-  'On clear nights it is usually the first thing people point out to someone they like.',
-  'Nobody remembers who first noticed it, only that they stayed looking longer than they meant to.',
-  'The night took a liking to it and has never asked for the space back.',
-]
-
 /** Capitalises names typed in lower case, leaving deliberate capitals alone. */
 export function displayName(name: string): string {
   return name
@@ -36,11 +29,37 @@ export function displayName(name: string): string {
     .join(' ')
 }
 
-const PAIRS = [
-  ['Two Skies, One Heart', '{a} and {b} were each given a patch of sky. By morning they had somehow ended up next door, with a heart in between that nobody will admit to hanging.'],
-  ['Matching Orbit', 'Astronomers insist {a} and {b} are two separate constellations. The little heart beating between them suggests the astronomers have not been paying attention.'],
-  ['Written in Pairs', 'The night tried drawing {a} alone, then {b} alone, and liked neither as much as this. It has kept them side by side ever since.'],
-  ['Closest Neighbours', '{a} saves {b} the best view, and {b} pretends not to notice. The heart between them has been blushing for centuries.'],
+const PAIR_TITLES = [
+  'Two Skies, One Heart', 'Matching Orbit', 'Written in Pairs', 'Closest Neighbours', 'Double Constellation',
+  'Shared Custody of the Moon', 'Same Patch of Sky', 'Partners in Starlight', 'The Long Orbit', 'Tea for Two Planets',
+]
+
+const PAIR_OPENINGS = [
+  '{a} and {b} were each given a patch of sky and had moved in next door by morning.',
+  'The night drew {a} alone, then {b} alone, and liked neither as much as this.',
+  '{a} saves {b} the best view, and {b} pretends not to notice.',
+  'Astronomers insist {a} and {b} are two separate constellations. They are wrong.',
+  '{a} lent {b} a star once and has never asked for it back.',
+  '{b} laughs at all the jokes {a} tells, including the one about Saturn.',
+  '{a} and {b} share one blanket of cloud and argue about who has more of it.',
+  'When {a} yawns, {b} dims the lights without being asked.',
+  '{a} tried to impress {b} with a comet and tripped over it instead.',
+  '{b} keeps a spare orbit made up in case {a} drops by.',
+  '{a} and {b} order for each other at the Milky Way and always get it right.',
+  'Somebody tied {a} to {b} with a very long ribbon of starlight, and neither complained.',
+]
+
+const PAIR_ENDINGS = [
+  'The heart in between has been blushing for centuries.',
+  'Nobody will admit to hanging the heart between them.',
+  'The other constellations find it a bit much.',
+  'Venus takes full credit.',
+  'The Moon has asked to be the third wheel, politely.',
+  'It is the sweetest thing up there, by a wide margin.',
+  'Cupid retired early after seeing it.',
+  'Wishing stars now send couples their way.',
+  'The sky has kept them side by side ever since.',
+  'Even the black holes went a little soft.',
 ]
 
 const looked = new Map<string, Found>()
@@ -74,10 +93,10 @@ function write(name: string): Myth {
   const pair = couple(name)
   if (pair) {
     const [a, b] = pair.map(displayName)
-    const [epithet, story] = pick(rng, PAIRS)
+    const story = `${pick(rng, PAIR_OPENINGS)} ${pick(rng, PAIR_ENDINGS)}`
     return {
       name: `${a} loves ${b}`,
-      epithet,
+      epithet: pick(rng, PAIR_TITLES),
       language: '',
       meaning: '',
       story: story.replaceAll('{a}', a).replaceAll('{b}', b),
@@ -94,7 +113,7 @@ function write(name: string): Myth {
       epithet: record.epithet,
       language: record.origin,
       meaning: record.meaning,
-      story: `${record.legend} ${pick(rng, AFTERWARDS)}`,
+      story: `${record.legend} ${pick(rng, AFTERMATHS)}`,
       source: 'list',
     }
   }

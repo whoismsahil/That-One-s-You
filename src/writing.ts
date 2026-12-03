@@ -65,6 +65,8 @@ export function createWriting(layer: HTMLElement, canvas: HTMLCanvasElement, for
     if (event.key === 'Enter') event.preventDefault()
   })
 
+  const touch = matchMedia('(pointer: coarse)')
+
   /** Lays the fields over the card, whatever size it is shown at. */
   function place() {
     const card = canvas.getBoundingClientRect()
@@ -75,16 +77,22 @@ export function createWriting(layer: HTMLElement, canvas: HTMLCanvasElement, for
     for (const [element, box] of boxes) {
       // Line boxes centre the letters, so step back from the baseline by half the leading.
       const top = box.baseline - box.size * 0.35 - box.lineHeight / 2
+      // iPhone Safari zooms the page when a field's text is under 16px. So on touch screens
+      // a small field is laid out larger, at 16px, and shrunk back to size with a transform.
+      const grow = touch.matches ? Math.max(1, 16 / (box.size * scale)) : 1
+      const unit = scale * grow
       element.style.left = `${box.x * scale}px`
       element.style.top = `${top * scale}px`
-      element.style.width = `${box.width * scale}px`
-      element.style.height = `${box.lineHeight * scale}px`
-      element.style.fontSize = `${box.size * scale}px`
-      element.style.lineHeight = `${box.lineHeight * scale}px`
-      element.style.paddingLeft = `${(box.indent ?? 0) * scale}px`
+      element.style.transformOrigin = '0 0'
+      element.style.transform = grow > 1 ? `scale(${1 / grow})` : ''
+      element.style.width = `${box.width * unit}px`
+      element.style.height = `${box.lineHeight * unit}px`
+      element.style.fontSize = `${box.size * unit}px`
+      element.style.lineHeight = `${box.lineHeight * unit}px`
+      element.style.paddingLeft = `${(box.indent ?? 0) * unit}px`
       // Where the ruled line falls, measured up from the bottom of the field.
       const rule = box.baseline + RULE.drop + 1
-      element.style.setProperty('--lift', `${(top + box.lineHeight - rule) * scale}px`)
+      element.style.setProperty('--lift', `${(top + box.lineHeight - rule) * unit}px`)
     }
   }
   new ResizeObserver(place).observe(canvas)
